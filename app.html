@@ -1,0 +1,2757 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>FocusTrack - Teman Fokus & Pomodoro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #faf7f2;
+      --panel: #ffffff;
+      --subpanel: #f5efe6;
+      --border: #ece4d9;
+      --ink: #1f2937;
+      --muted: #6b7280;
+      --accent: #ea580c;
+      --accent-hover: #c2410c;
+      --accent-soft: #fff1e6;
+      --green: #15803d;
+      --green-soft: #dcfce7;
+      --orange: #d97706;
+      --orange-soft: #fef3c7;
+      --red: #dc2626;
+      --red-soft: #fee2e2;
+      --cyan: #0891b2;
+      --cyan-soft: #cffafe;
+      --shadow: 0 12px 32px rgba(41, 37, 36, 0.06);
+      --radius-lg: 22px;
+      --radius-md: 14px;
+    }
+
+    body.dark-mode {
+      --bg: #181614;
+      --panel: #23201d;
+      --subpanel: #2c2824;
+      --border: #3a342e;
+      --ink: #f5f1eb;
+      --muted: #a89f94;
+      --accent: #f97316;
+      --accent-hover: #ea580c;
+      --accent-soft: rgba(249, 115, 22, 0.16);
+      --green: #4ade80;
+      --green-soft: rgba(34, 197, 94, 0.16);
+      --orange: #fbbf24;
+      --orange-soft: rgba(245, 158, 11, 0.16);
+      --red: #f87171;
+      --red-soft: rgba(239, 68, 68, 0.18);
+      --cyan: #22d3ee;
+      --cyan-soft: rgba(6, 182, 212, 0.18);
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      padding: 18px 16px 32px;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+    body.lock-scroll { overflow: hidden; }
+    a { text-decoration: none; }
+
+    .app {
+      max-width: 1160px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 12px 18px;
+      box-shadow: var(--shadow);
+    }
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .nav-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: var(--subpanel);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+    .nav-back:hover { border-color: var(--accent); color: var(--accent); }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #fb923c, #ea580c);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.95rem;
+      box-shadow: 0 6px 14px rgba(234, 88, 12, 0.26);
+    }
+    .brand h1 { font-size: 1.05rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; }
+    .brand p { font-size: 0.74rem; color: var(--muted); }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .model-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--subpanel);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .model-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #f59e0b;
+    }
+    .model-pill.ready { background: var(--green-soft); color: var(--green); border-color: transparent; }
+    .model-pill.ready .model-dot { background: var(--green); }
+    .model-pill.error { background: var(--red-soft); color: var(--red); border-color: transparent; }
+    .model-pill.error .model-dot { background: var(--red); }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 940px) { .layout { grid-template-columns: 1fr; } }
+
+    .col { display: flex; flex-direction: column; gap: 16px; }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .desk-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .active-meta { display: flex; flex-direction: column; gap: 4px; }
+    .meta-chips { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .subject-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #ffffff;
+      background: var(--accent);
+    }
+    .pos-badge {
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--subpanel);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .pomo-strip {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: var(--subpanel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 8px 16px;
+    }
+    .pomo-label {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .pomo-time {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 1.75rem;
+      font-weight: 700;
+      line-height: 1.1;
+      color: var(--ink);
+    }
+    .pomo-cycle-tag {
+      font-size: 0.74rem;
+      color: var(--muted);
+      font-weight: 600;
+      text-align: right;
+    }
+
+    #stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: #1c1917;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 3px solid var(--border);
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    #stage.st-fokus { border-color: #22c55e; }
+    #stage.st-distraksi { border-color: #f97316; box-shadow: 0 0 0 4px rgba(249, 115, 22, 0.2); }
+    #stage.st-ketiduran { border-color: #ef4444; box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.25); }
+    #stage.st-termenung { border-color: #06b6d4; }
+
+    #stage:fullscreen,
+    #stage:-webkit-full-screen,
+    #stage.pseudo-fullscreen {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      aspect-ratio: auto;
+      border-radius: 0;
+      z-index: 9999;
+    }
+
+    #webcam, #overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1);
+    }
+    #webcam { filter: brightness(1.45) contrast(1.06); }
+
+    .stage-idle {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      background: radial-gradient(circle at top, #2c2520 0%, #171412 100%);
+      color: #f5f1eb;
+      z-index: 4;
+      gap: 8px;
+    }
+    .idle-icon {
+      width: 54px;
+      height: 54px;
+      border-radius: 18px;
+      background: rgba(249, 115, 22, 0.16);
+      color: #fb923c;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      margin-bottom: 4px;
+    }
+    .stage-idle h3 { font-size: 1.05rem; font-weight: 700; }
+    .stage-idle p { font-size: 0.82rem; color: #a89f94; max-width: 380px; line-height: 1.5; }
+
+    .cam-top-bar {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      z-index: 10;
+      pointer-events: none;
+    }
+    .glass-pill {
+      background: rgba(24, 22, 20, 0.66);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #faf7f2;
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: #22c55e;
+      box-shadow: 0 0 8px rgba(34, 197, 94, 0.8);
+    }
+
+    .fs-clock-pill {
+      display: none;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 1rem;
+      padding: 7px 15px;
+    }
+    #stage:fullscreen .fs-clock-pill,
+    #stage:-webkit-full-screen .fs-clock-pill,
+    #stage.pseudo-fullscreen .fs-clock-pill {
+      display: inline-flex;
+    }
+
+    .sensor-card {
+      position: absolute;
+      top: 52px;
+      left: 12px;
+      background: rgba(24, 22, 20, 0.62);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #f5f1eb;
+      border-radius: 14px;
+      padding: 9px 12px;
+      font-size: 0.73rem;
+      line-height: 1.55;
+      z-index: 10;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .sensor-card.hidden { opacity: 0; transform: translateY(-6px); pointer-events: none; }
+    .sensor-row { display: flex; gap: 10px; justify-content: space-between; }
+    .sensor-lbl { color: #d6cfc7; }
+
+    .cam-dock {
+      position: absolute;
+      bottom: 12px;
+      right: 12px;
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      z-index: 12;
+    }
+    .dock-btn {
+      background: rgba(24, 22, 20, 0.74);
+      backdrop-filter: blur(8px);
+      color: #faf7f2;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .dock-btn:hover:not(:disabled) { background: rgba(234, 88, 12, 0.9); border-color: transparent; }
+    .dock-btn.pip-active { background: rgba(234, 88, 12, 0.92); border-color: #fdba74; }
+
+    .alert-banner {
+      position: absolute;
+      bottom: 50px;
+      left: 12px;
+      right: 12px;
+      padding: 9px 14px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      color: #ffffff;
+      display: none;
+      z-index: 11;
+      backdrop-filter: blur(8px);
+    }
+
+    @media (max-width: 640px) {
+      #stage { aspect-ratio: 3 / 4; }
+      .alert-banner { bottom: 56px; font-size: 0.76rem; }
+      .pomo-time { font-size: 1.4rem; }
+    }
+
+    .zoning-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      display: none;
+      z-index: 9;
+      align-items: center;
+      justify-content: center;
+      border: 10px solid #22d3ee;
+      animation: zoningBlink 1.2s ease-in-out infinite;
+    }
+    .zoning-card {
+      background: rgba(8, 47, 73, 0.88);
+      backdrop-filter: blur(8px);
+      border: 1.5px solid #67e8f9;
+      color: #ecfeff;
+      padding: 18px 24px;
+      border-radius: 18px;
+      text-align: center;
+      max-width: 84%;
+      box-shadow: 0 0 36px rgba(6, 182, 212, 0.45);
+      animation: cardPulse 1.2s ease-in-out infinite;
+    }
+    .zoning-card h3 { font-size: 1rem; margin-bottom: 4px; color: #67e8f9; }
+    .zoning-card p { font-size: 0.82rem; line-height: 1.45; }
+
+    @keyframes zoningBlink {
+      0%, 100% { box-shadow: inset 0 0 24px rgba(6, 182, 212, 0.25); border-color: rgba(34, 211, 238, 0.35); }
+      50% { box-shadow: inset 0 0 90px rgba(6, 182, 212, 0.85); border-color: rgba(165, 243, 252, 1); }
+    }
+    @keyframes cardPulse {
+      0%, 100% { transform: scale(0.98); opacity: 0.86; }
+      50% { transform: scale(1.02); opacity: 1; }
+    }
+
+    .break-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(20, 83, 45, 0.82);
+      color: #ecfdf5;
+      backdrop-filter: blur(6px);
+      display: none;
+      z-index: 9;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+    }
+
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin-top: 14px;
+      align-items: center;
+    }
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease, opacity 0.15s ease;
+    }
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.42; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(234, 88, 12, 0.24);
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+
+    .btn-soft {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .btn-soft:hover:not(:disabled) { opacity: 0.88; }
+
+    .btn-ghost {
+      background: var(--subpanel);
+      color: var(--ink);
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+
+    .btn-danger-soft {
+      background: var(--red-soft);
+      color: var(--red);
+    }
+    .btn-danger-soft:hover:not(:disabled) { background: var(--red); color: #ffffff; }
+
+    .btn-sm { padding: 7px 12px; font-size: 0.76rem; border-radius: 10px; }
+
+    .metrics-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+    @media (max-width: 600px) { .metrics-bar { grid-template-columns: repeat(2, 1fr); } }
+    .metric-chip {
+      background: var(--subpanel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .metric-chip .m-lbl { font-size: 0.72rem; color: var(--muted); font-weight: 600; }
+    .metric-chip .m-val { font-size: 1.1rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+    .escalation-strip {
+      margin-top: 10px;
+      font-size: 0.77rem;
+      color: var(--muted);
+      background: var(--subpanel);
+      border-radius: 10px;
+      padding: 8px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--subpanel);
+      padding: 5px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 0.79rem;
+      font-weight: 700;
+      box-shadow: none;
+    }
+    .tab-btn.active {
+      background: var(--panel);
+      color: var(--accent);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+    .tab-pane { display: none; flex-direction: column; gap: 16px; }
+    .tab-pane.active { display: flex; }
+
+    .sec-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .sec-title h3 { font-size: 0.88rem; font-weight: 700; color: var(--ink); }
+    .sec-sub { font-size: 0.74rem; color: var(--muted); font-weight: 600; }
+
+    .chip-wrap { display: flex; flex-wrap: wrap; gap: 7px; }
+    .choice-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--subpanel);
+      color: var(--ink);
+      border: 1.5px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .choice-chip.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .chip-dot { width: 8px; height: 8px; border-radius: 999px; }
+
+    .inline-input { display: flex; gap: 6px; margin-top: 8px; }
+    input[type="text"], input[type="number"] {
+      width: 100%;
+      background: var(--subpanel);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 0.82rem;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    input[type="text"]:focus, input[type="number"]:focus { border-color: var(--accent); }
+    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+
+    .todo-list { list-style: none; display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+    .todo-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--subpanel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 11px;
+      font-size: 0.82rem;
+    }
+    .todo-left { display: flex; align-items: center; gap: 9px; flex: 1; cursor: pointer; }
+    .todo-left input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; }
+    .todo-item.done .todo-text { text-decoration: line-through; color: var(--muted); }
+    .todo-del {
+      background: transparent;
+      color: var(--muted);
+      padding: 3px 8px;
+      font-size: 0.74rem;
+      border-radius: 8px;
+    }
+    .todo-del:hover { background: var(--red-soft); color: var(--red); }
+
+    .daily-hero {
+      background: linear-gradient(135deg, var(--accent-soft), var(--subpanel));
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .daily-big {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .ypt-bars { display: flex; flex-direction: column; gap: 11px; margin-top: 12px; }
+    .ypt-bar-item { display: flex; flex-direction: column; gap: 5px; }
+    .ypt-bar-meta { display: flex; justify-content: space-between; font-size: 0.8rem; }
+    .ypt-bar-name { display: flex; align-items: center; gap: 7px; font-weight: 600; }
+    .ypt-track {
+      width: 100%;
+      height: 10px;
+      background: var(--subpanel);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .ypt-fill { height: 100%; border-radius: 999px; transition: width 0.35s ease; }
+
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 0.74rem; color: var(--muted); font-weight: 600; }
+
+    .note { font-size: 0.76rem; color: var(--muted); line-height: 1.5; }
+    .divider { height: 1px; background: var(--border); margin: 2px 0; }
+
+    #summaryCard {
+      display: none;
+      border: 1.5px solid #86efac;
+      background: linear-gradient(to bottom right, var(--panel), var(--green-soft));
+    }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+      font-size: 0.81rem;
+    }
+    .summary-item {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    .summary-item span { display: block; font-size: 0.7rem; color: var(--muted); }
+    .summary-item b { font-size: 0.88rem; }
+
+    .hidden-canvas {
+      display: none;
+    }
+    /* Video bantu PiP tetap di dalam viewport (2x2 px) agar didukung Android Chrome & Safari iOS */
+    .pip-helper-video {
+      position: fixed;
+      bottom: 0;
+      right: 0;
+      width: 2px;
+      height: 2px;
+      opacity: 0.01;
+      pointer-events: none;
+      z-index: -1;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="topbar-left">
+        <a href="/" class="nav-back">&larr; Beranda</a>
+        <div class="brand">
+          <div class="brand-mark">FT</div>
+          <div>
+            <h1>FocusTrack</h1>
+            <p>Pelacak Fokus &amp; Pomodoro untuk Membaca Digital</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <div id="modelPill" class="model-pill">
+          <span class="model-dot"></span>
+          <span id="modelStatus">Menyiapkan model AI...</span>
+        </div>
+        <button id="btnRetryModel" class="btn-ghost btn-sm" type="button" style="display:none;">Muat Ulang</button>
+        <button id="btnTheme" class="btn-ghost btn-sm" type="button">Mode Gelap</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <div class="col">
+        <div class="card">
+          <div class="desk-header">
+            <div class="active-meta">
+              <div class="meta-chips">
+                <span id="hudSubject" class="subject-badge">Baca Jurnal / E-Library</span>
+                <span id="hudPosition" class="pos-badge">Posisi: Duduk Tegak</span>
+              </div>
+              <span class="note" style="margin-top:2px;">Mau baca PDF/Word? Klik <b>Mini Melayang (P)</b> agar timer dan deteksi tetap aktif. Di HP, layar dijaga tetap menyala otomatis.</span>
+            </div>
+
+            <div class="pomo-strip">
+              <div>
+                <div id="pomoPhase" class="pomo-label">POMODORO FOKUS</div>
+                <div id="pomoClock" class="pomo-time">25:00</div>
+              </div>
+              <div class="pomo-cycle-tag">
+                Siklus<br /><b id="pomoCycle" style="font-size:0.95rem; color:var(--ink);">0</b>
+              </div>
+            </div>
+          </div>
+
+          <div id="stage">
+            <video id="webcam" autoplay playsinline muted></video>
+            <canvas id="overlay"></canvas>
+
+            <div id="stageIdle" class="stage-idle">
+              <div class="idle-icon">&#9678;</div>
+              <h3>Siap Memulai Sesi Fokus?</h3>
+              <p>Pilih aktivitas dan posisi di panel kanan, lalu tekan <b>Mulai Sesi</b>. Seluruh pemrosesan wajah berjalan lokal di perangkat tanpa direkam.</p>
+            </div>
+
+            <div class="cam-top-bar">
+              <div class="glass-pill">
+                <span id="statusDot" class="status-dot"></span>
+                <span id="statusBadge">SIAP</span>
+              </div>
+              <div id="fsClockPill" class="glass-pill fs-clock-pill">25:00</div>
+            </div>
+
+            <div id="sensorCard" class="sensor-card">
+              <div class="sensor-row"><span class="sensor-lbl">EAR / Batas</span><b id="hudEar">0.00 / 0.18</b></div>
+              <div class="sensor-row"><span class="sensor-lbl">Pejam / Kedip</span><b id="hudClosed">0.0/7.0 dtk (0)</b></div>
+              <div class="sensor-row"><span class="sensor-lbl">Yaw / Pitch</span><b id="hudPose">0.0° / 0.0°</b></div>
+              <div class="sensor-row"><span class="sensor-lbl">Distraksi (10m)</span><b id="hudWinDist">0 / 5</b></div>
+              <div class="sensor-row"><span class="sensor-lbl">Diam/Termenung</span><b id="hudStill">0 dtk</b></div>
+            </div>
+
+            <div id="zoningOverlay" class="zoning-overlay">
+              <div class="zoning-card">
+                <h3>Terdeteksi Termenung (Tanpa Suara)</h3>
+                <p>Tatapan terpaku terlalu lama. Gerakkan kepala atau tubuh untuk menutup peringatan ini.</p>
+              </div>
+            </div>
+
+            <div id="breakOverlay" class="break-overlay">
+              <div>
+                <h2 style="font-size:1.35rem; margin-bottom:6px; color:#86efac;">Waktu Istirahat Pomodoro</h2>
+                <p style="font-size:0.9rem; max-width:360px;">Pelacakan fokus dan alarm dijeda sementara. Lepaskan pandangan dari layar sejenak.</p>
+              </div>
+            </div>
+
+            <div id="alertBanner" class="alert-banner"></div>
+
+            <div class="cam-dock">
+              <button id="btnPip" class="dock-btn" type="button" disabled title="Buka jendela mini melayang di atas Word/PDF (Pintasan: P)">Mini Melayang</button>
+              <button id="btnToggleHud" class="dock-btn" type="button">Sensor: ON</button>
+              <button id="btnMute" class="dock-btn" type="button">Suara: ON</button>
+              <button id="btnFullscreen" class="dock-btn" type="button">Fullscreen</button>
+            </div>
+          </div>
+
+          <div class="action-bar">
+            <button id="btnStart" class="btn-primary" type="button" disabled>Mulai Sesi</button>
+            <button id="btnCalibrate" class="btn-soft" type="button" disabled>Kalibrasi Posisi</button>
+            <button id="btnSkipPhase" class="btn-ghost" type="button" disabled>Lewati Fase</button>
+            <button id="btnStop" class="btn-danger-soft" type="button" disabled>Akhiri Sesi</button>
+            <button id="btnDownloadCsv" class="btn-ghost" type="button" disabled style="margin-left:auto;">Unduh CSV</button>
+          </div>
+
+          <div class="metrics-bar">
+            <div class="metric-chip">
+              <span class="m-lbl">Fokus</span>
+              <span id="statFocus" class="m-val" style="color:var(--green);">100%</span>
+            </div>
+            <div class="metric-chip">
+              <span class="m-lbl">Terdistraksi</span>
+              <span id="statDistract" class="m-val" style="color:var(--orange);">0%</span>
+            </div>
+            <div class="metric-chip">
+              <span class="m-lbl">Termenung</span>
+              <span id="statZoning" class="m-val" style="color:var(--cyan);">0%</span>
+            </div>
+            <div class="metric-chip">
+              <span class="m-lbl">Ketiduran</span>
+              <span id="statDrowsy" class="m-val" style="color:var(--red);">0%</span>
+            </div>
+          </div>
+
+          <div class="escalation-strip">
+            <span id="escalationInfo">Mode Distraksi: Senyap (0/5 dalam 10 mnt). Suara aktif di kejadian ke-5.</span>
+            <span>Durasi: <b id="hudDuration">0 dtk</b></span>
+          </div>
+        </div>
+
+        <div class="card" id="summaryCard">
+          <div class="sec-title" style="margin-bottom:4px;">
+            <h3>Ringkasan Sesi Terakhir</h3>
+            <span class="sec-sub" style="color:var(--green);">Tersimpan siap unduh CSV</span>
+          </div>
+          <div id="summaryContent" class="summary-grid"></div>
+        </div>
+      </div>
+
+      <div class="col">
+        <div class="card">
+          <div class="tabs" role="tablist">
+            <button class="tab-btn active" type="button" data-tab="tabSession">Sesi &amp; Tugas</button>
+            <button class="tab-btn" type="button" data-tab="tabDaily">Rekap Harian</button>
+            <button class="tab-btn" type="button" data-tab="tabSettings">Pengaturan</button>
+          </div>
+
+          <div id="tabSession" class="tab-pane active">
+            <div>
+              <div class="sec-title">
+                <h3>Aktivitas / Mata Kuliah</h3>
+                <span class="sec-sub">Tercatat di grafik &amp; CSV</span>
+              </div>
+              <div id="subjectChips" class="chip-wrap"></div>
+              <div class="inline-input">
+                <input id="inputNewSubject" type="text" placeholder="Tambah mata kuliah baru..." maxlength="40" />
+                <button id="btnAddSubject" class="btn-soft btn-sm" type="button">Tambah</button>
+              </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <div>
+              <div class="sec-title">
+                <h3>Posisi Membaca</h3>
+                <span class="sec-sub">Multi-posisi</span>
+              </div>
+              <div id="positionChips" class="chip-wrap">
+                <button type="button" class="choice-chip active" data-pos="Duduk Tegak">Duduk Tegak</button>
+                <button type="button" class="choice-chip" data-pos="Bersandar">Bersandar</button>
+                <button type="button" class="choice-chip" data-pos="Tengkurap">Tengkurap</button>
+                <button type="button" class="choice-chip" data-pos="Rebahan">Rebahan</button>
+              </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <div>
+              <div class="sec-title">
+                <h3>Daftar Tugas Sesi Ini</h3>
+                <span id="todoCount" class="sec-sub" style="color:var(--accent);">0/0 selesai</span>
+              </div>
+              <div class="inline-input" style="margin-top:0;">
+                <input id="todoInput" type="text" placeholder="Target kecil: mis. Selesaikan Bab 2..." maxlength="80" />
+                <button id="btnAddTodo" class="btn-primary btn-sm" type="button">Tambah</button>
+              </div>
+              <ul id="todoList" class="todo-list"></ul>
+              <p class="note" style="margin-top:8px;">Tulis 2 sampai 4 target kecil agar satu siklus Pomodoro terasa lebih terarah.</p>
+            </div>
+          </div>
+
+          <div id="tabDaily" class="tab-pane">
+            <div class="daily-hero">
+              <div>
+                <div style="font-size:0.75rem; font-weight:700; color:var(--muted);">Total Fokus Hari Ini</div>
+                <div id="dailyDateLabel" style="font-size:0.72rem; color:var(--muted); margin-top:2px;"></div>
+              </div>
+              <div id="dailyTotalText" class="daily-big">0 mnt 0 dtk</div>
+            </div>
+
+            <div>
+              <div class="sec-title">
+                <h3>Distribusi per Mata Kuliah</h3>
+                <button id="btnResetDaily" class="btn-ghost btn-sm" type="button">Reset</button>
+              </div>
+              <div id="dailyChartContainer" class="ypt-bars"></div>
+            </div>
+          </div>
+
+          <div id="tabSettings" class="tab-pane">
+            <div class="field">
+              <label for="inputBrightness">Kecerahan Kamera (Low-Light Boost): <b id="brightnessVal">145%</b></label>
+              <input id="inputBrightness" type="range" min="1.0" max="2.2" step="0.05" value="1.45" />
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="form-grid">
+              <div class="field">
+                <label for="inputFocusMin">Pomodoro Fokus (menit)</label>
+                <input id="inputFocusMin" type="number" min="1" max="120" value="25" />
+              </div>
+              <div class="field">
+                <label for="inputBreakMin">Istirahat (menit)</label>
+                <input id="inputBreakMin" type="number" min="1" max="60" value="5" />
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="field">
+                <label for="inputDistTrigger">Suara Distraksi ke-(x)</label>
+                <input id="inputDistTrigger" type="number" min="1" max="20" value="5" />
+              </div>
+              <div class="field">
+                <label for="inputDistWindow">Jendela Evaluasi (menit)</label>
+                <input id="inputDistWindow" type="number" min="1" max="30" value="10" />
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="field">
+                <label for="inputZoningSec">Batas Termenung (detik)</label>
+                <input id="inputZoningSec" type="number" min="5" max="600" value="180" />
+              </div>
+              <div class="field">
+                <label for="inputDrowsySec">Batas Ketiduran (detik)</label>
+                <input id="inputDrowsySec" type="number" min="1" max="30" step="0.5" value="7.0" />
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="field">
+                <label for="inputEarThreshold">Ambang EAR Manual</label>
+                <input id="inputEarThreshold" type="number" min="0.10" max="0.30" step="0.01" value="0.18" />
+              </div>
+              <div class="field">
+                <label for="inputAngleLimit">Batas Sudut Kepala (°)</label>
+                <input id="inputAngleLimit" type="number" min="15" max="45" value="25" />
+              </div>
+            </div>
+
+            <p class="note">
+              Pintasan keyboard: <b>P</b> (Mini Melayang), <b>F</b> (Fullscreen), <b>M</b> (Mute). Di HP Android/tablet, gunakan juga mode <b>Split Screen</b> saat membaca PDF agar kamera selalu aktif.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Elemen bantu deteksi & Video PiP untuk Laptop/Android/iOS -->
+  <canvas id="detectCanvas" class="hidden-canvas" width="640" height="480"></canvas>
+  <canvas id="pipFallbackCanvas" class="hidden-canvas" width="480" height="300"></canvas>
+  <video id="pipFallbackVideo" class="pip-helper-video" autoplay playsinline muted></video>
+
+  <script>
+    window.addEventListener("error", function (e) {
+      var pill = document.getElementById("modelPill");
+      var el = document.getElementById("modelStatus");
+      if (pill) pill.className = "model-pill error";
+      if (el) el.textContent = "Error JS: " + (e.message || "Kesalahan tidak diketahui");
+    });
+    window.addEventListener("unhandledrejection", function (e) {
+      var pill = document.getElementById("modelPill");
+      var el = document.getElementById("modelStatus");
+      if (pill) pill.className = "model-pill error";
+      if (el) el.textContent = "Error Async: " + (e.reason && e.reason.message ? e.reason.message : e.reason);
+    });
+  </script>
+
+  <script type="module">
+    const video = document.getElementById("webcam");
+    const canvas = document.getElementById("overlay");
+    const ctx = canvas.getContext("2d");
+    const detectCanvas = document.getElementById("detectCanvas");
+    const detectCtx = detectCanvas.getContext("2d", { willReadFrequently: true });
+    const pipFallbackCanvas = document.getElementById("pipFallbackCanvas");
+    const pipFallbackCtx = pipFallbackCanvas.getContext("2d");
+    const pipFallbackVideo = document.getElementById("pipFallbackVideo");
+
+    const stage = document.getElementById("stage");
+    const stageIdle = document.getElementById("stageIdle");
+    const modelPill = document.getElementById("modelPill");
+    const modelStatus = document.getElementById("modelStatus");
+    const btnRetryModel = document.getElementById("btnRetryModel");
+    const btnTheme = document.getElementById("btnTheme");
+
+    const btnStart = document.getElementById("btnStart");
+    const btnCalibrate = document.getElementById("btnCalibrate");
+    const btnSkipPhase = document.getElementById("btnSkipPhase");
+    const btnStop = document.getElementById("btnStop");
+    const btnPip = document.getElementById("btnPip");
+    const btnMute = document.getElementById("btnMute");
+    const btnFullscreen = document.getElementById("btnFullscreen");
+    const btnToggleHud = document.getElementById("btnToggleHud");
+    const btnDownloadCsv = document.getElementById("btnDownloadCsv");
+
+    const statusBadge = document.getElementById("statusBadge");
+    const statusDot = document.getElementById("statusDot");
+    const sensorCard = document.getElementById("sensorCard");
+    const fsClockPill = document.getElementById("fsClockPill");
+    const alertBanner = document.getElementById("alertBanner");
+    const zoningOverlay = document.getElementById("zoningOverlay");
+    const breakOverlay = document.getElementById("breakOverlay");
+    const escalationInfo = document.getElementById("escalationInfo");
+    const summaryCard = document.getElementById("summaryCard");
+    const summaryContent = document.getElementById("summaryContent");
+    const hudSubject = document.getElementById("hudSubject");
+    const hudPosition = document.getElementById("hudPosition");
+
+    const subjectChipsEl = document.getElementById("subjectChips");
+    const positionChipsEl = document.getElementById("positionChips");
+    const inputNewSubject = document.getElementById("inputNewSubject");
+    const btnAddSubject = document.getElementById("btnAddSubject");
+    const todoInput = document.getElementById("todoInput");
+    const btnAddTodo = document.getElementById("btnAddTodo");
+    const todoListEl = document.getElementById("todoList");
+    const todoCountEl = document.getElementById("todoCount");
+    const dailyTotalText = document.getElementById("dailyTotalText");
+    const dailyDateLabel = document.getElementById("dailyDateLabel");
+    const dailyChartContainer = document.getElementById("dailyChartContainer");
+    const btnResetDaily = document.getElementById("btnResetDaily");
+    const inputBrightness = document.getElementById("inputBrightness");
+    const brightnessVal = document.getElementById("brightnessVal");
+
+    const RIGHT_EYE_IDX = [33, 160, 158, 133, 153, 144];
+    const LEFT_EYE_IDX = [362, 385, 387, 263, 373, 380];
+
+    const COLOR_PALETTE = ["#ea580c", "#0284c7", "#15803d", "#9333ea", "#db2777", "#ca8a04", "#0d9488", "#4f46e5"];
+    const DEFAULT_SUBJECTS = [
+      { name: "Baca Jurnal / E-Library", color: "#ea580c" },
+      { name: "Tugas Kuliah", color: "#15803d" },
+      { name: "Riset / Skripsi", color: "#9333ea" }
+    ];
+
+    const STORAGE_SUBJECTS = "focustrack_subjects_v2";
+    const STORAGE_TODOS = "focustrack_todos_v1";
+    const STORAGE_DAILY = "focustrack_daily_v1";
+
+    let faceLandmarker = null;
+    let audioCtx = null;
+    let stream = null;
+    let animId = null;
+    let bgWorker = null;
+    let wakeLock = null;
+    let lastFrameProcessMs = 0;
+
+    let pipWin = null;
+    let pipVideoEl = null;
+    let pipEls = null;
+    let isFallbackPipActive = false;
+
+    let running = false;
+    let muted = false;
+    let showSensor = true;
+    let isPseudoFs = false;
+    let lastTimestampMs = 0;
+    let prevFrameTime = 0;
+    let lastDailyRenderMs = 0;
+    let sessionLogs = [];
+
+    let selectedSubjectName = "";
+    let selectedPosition = "Duduk Tegak";
+
+    let baseYaw = 0;
+    let basePitch = 0;
+    let latestRawYaw = 0;
+    let latestRawPitch = 0;
+    let latestEar = 0.27;
+
+    let pomoPhase = "FOCUS";
+    let pomoRemainingSec = 25 * 60;
+    let pomoCycles = 0;
+
+    let sessionStartDate = null;
+    let focusTime = 0;
+    let distractTime = 0;
+    let zoningTime = 0;
+    let drowsyTime = 0;
+    let blinkCount = 0;
+    let isEyeClosed = false;
+    let eyeClosedStart = null;
+    let inDrowsyState = false;
+    let drowsyEvents = 0;
+    let distractStart = null;
+    let inDistractState = false;
+    let totalDistractEvents = 0;
+    let distractionTimestamps = [];
+
+    let stillAnchor = null;
+    let stillStart = null;
+    let inZoningState = false;
+    let zoningEvents = 0;
+
+    let lastDrowsyAlarm = 0;
+    let lastDistractAlarm = 0;
+
+    let lastUiState = {
+      status: "SIAP",
+      clockStr: "25:00",
+      phase: "FOCUS",
+      pctFocus: 100,
+      warningText: ""
+    };
+
+    // ==========================================
+    // 1. SCREEN WAKE LOCK & AUTO-RESUME KAMERA (KHUSUS HP/TABLET)
+    // ==========================================
+    async function requestWakeLock() {
+      if (!("wakeLock" in navigator)) return;
+      try {
+        wakeLock = await navigator.wakeLock.request("screen");
+        wakeLock.addEventListener("release", () => {
+          wakeLock = null;
+        });
+      } catch (e) {}
+    }
+
+    function releaseWakeLock() {
+      if (wakeLock) {
+        wakeLock.release().catch(() => {});
+        wakeLock = null;
+      }
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && running) {
+        requestWakeLock();
+        if (video.paused && stream) {
+          video.play().catch(() => {});
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+      }
+    });
+
+    // ==========================================
+    // 2. WEB WORKER LATAR BELAKANG (ANTI-JEDA)
+    // ==========================================
+    function startBackgroundWorker() {
+      stopBackgroundWorker();
+      try {
+        const workerCode = `
+          let timer = null;
+          self.onmessage = function(e) {
+            if (e.data === "start") {
+              if (timer) clearInterval(timer);
+              timer = setInterval(function() { self.postMessage("tick"); }, 100);
+            } else if (e.data === "stop") {
+              if (timer) clearInterval(timer);
+              timer = null;
+            }
+          };
+        `;
+        const blob = new Blob([workerCode], { type: "application/javascript" });
+        const workerUrl = URL.createObjectURL(blob);
+        bgWorker = new Worker(workerUrl);
+        bgWorker.onmessage = () => {
+          if (!running) return;
+          if (performance.now() - lastFrameProcessMs >= 110) {
+            processFrame();
+          }
+        };
+        bgWorker.postMessage("start");
+      } catch (e) {}
+    }
+
+    function stopBackgroundWorker() {
+      if (bgWorker) {
+        try {
+          bgWorker.postMessage("stop");
+          bgWorker.terminate();
+        } catch (e) {}
+        bgWorker = null;
+      }
+    }
+
+    // ==========================================
+    // 3. MODE MINI MELAYANG (LAPTOP DOCUMENT PIP + ANDROID VIDEO PIP + IOS WEBKIT PIP)
+    // ==========================================
+    function isPipOpen() {
+      return Boolean(
+        (pipWin && !pipWin.closed) ||
+        document.pictureInPictureElement ||
+        pipFallbackVideo.webkitPresentationMode === "picture-in-picture" ||
+        video.webkitPresentationMode === "picture-in-picture"
+      );
+    }
+
+    function syncPipButtonState() {
+      const open = isPipOpen();
+      btnPip.textContent = open ? "Tutup Mini" : "Mini Melayang";
+      btnPip.classList.toggle("pip-active", open);
+    }
+
+    function closePip() {
+      if (pipWin && !pipWin.closed) {
+        try { pipWin.close(); } catch (e) {}
+      }
+      pipWin = null;
+      pipVideoEl = null;
+      pipEls = null;
+
+      if (document.pictureInPictureElement) {
+        document.exitPictureInPicture().catch(() => {});
+      }
+      if (typeof pipFallbackVideo.webkitSetPresentationMode === "function" &&
+          pipFallbackVideo.webkitPresentationMode === "picture-in-picture") {
+        try { pipFallbackVideo.webkitSetPresentationMode("inline"); } catch (e) {}
+      }
+      if (typeof video.webkitSetPresentationMode === "function" &&
+          video.webkitPresentationMode === "picture-in-picture") {
+        try { video.webkitSetPresentationMode("inline"); } catch (e) {}
+      }
+      isFallbackPipActive = false;
+      syncPipButtonState();
+    }
+
+    async function prepareFallbackPipVideo() {
+      drawFallbackPipFrame();
+      if (!pipFallbackVideo.srcObject && typeof pipFallbackCanvas.captureStream === "function") {
+        pipFallbackVideo.srcObject = pipFallbackCanvas.captureStream(15);
+      }
+      await pipFallbackVideo.play();
+    }
+
+    async function openPip() {
+      if (!running || !stream) return;
+      if (isPipOpen()) {
+        closePip();
+        return;
+      }
+
+      // Lapisan 1: Document Picture-in-Picture (Chrome & Edge Desktop)
+      if ("documentPictureInPicture" in window) {
+        try {
+          const pw = await window.documentPictureInPicture.requestWindow({
+            width: 320,
+            height: 224
+          });
+          pipWin = pw;
+
+          pw.document.title = "FocusTrack Mini";
+          pw.document.head.innerHTML = `
+            <style>
+              * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+              html, body { width: 100%; height: 100%; overflow: hidden; background: #1c1917; color: #faf7f2; }
+              .pip-wrap {
+                position: relative;
+                width: 100%;
+                height: 100%;
+                border: 4px solid #22c55e;
+                overflow: hidden;
+                transition: border-color 0.2s ease;
+              }
+              .pip-wrap.st-fokus { border-color: #22c55e; }
+              .pip-wrap.st-distraksi { border-color: #f97316; }
+              .pip-wrap.st-ketiduran { border-color: #ef4444; }
+              .pip-wrap.st-termenung { border-color: #06b6d4; }
+              video {
+                position: absolute;
+                inset: 0;
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                transform: scaleX(-1);
+              }
+              .pip-shade {
+                position: absolute;
+                inset: 0;
+                background: linear-gradient(to bottom, rgba(15,14,13,0.68) 0%, rgba(15,14,13,0.08) 46%, rgba(15,14,13,0.78) 100%);
+                pointer-events: none;
+              }
+              .pip-top {
+                position: absolute;
+                top: 8px;
+                left: 8px;
+                right: 8px;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 6px;
+                z-index: 5;
+              }
+              .pip-pill {
+                background: rgba(24, 22, 20, 0.78);
+                border: 1px solid rgba(255,255,255,0.16);
+                border-radius: 999px;
+                padding: 4px 10px;
+                font-size: 11px;
+                font-weight: 700;
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+              }
+              .pip-dot { width: 8px; height: 8px; border-radius: 999px; background: #22c55e; }
+              .pip-clock {
+                background: rgba(24, 22, 20, 0.84);
+                border: 1px solid rgba(255,255,255,0.16);
+                border-radius: 10px;
+                padding: 3px 9px;
+                font-family: ui-monospace, SFMono-Regular, monospace;
+                font-size: 16px;
+                font-weight: 800;
+                color: #fdba74;
+              }
+              .pip-bottom {
+                position: absolute;
+                bottom: 8px;
+                left: 8px;
+                right: 8px;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 6px;
+                z-index: 5;
+              }
+              .pip-meta { font-size: 11px; font-weight: 700; color: #f5f1eb; }
+              .pip-btns { display: flex; gap: 5px; }
+              .pip-btn {
+                border: 1px solid rgba(255,255,255,0.2);
+                background: rgba(24,22,20,0.78);
+                color: #faf7f2;
+                border-radius: 999px;
+                padding: 4px 9px;
+                font-size: 10.5px;
+                font-weight: 700;
+                cursor: pointer;
+              }
+              .pip-btn:hover { background: #ea580c; border-color: #ea580c; }
+              .pip-alert {
+                position: absolute;
+                bottom: 38px;
+                left: 8px;
+                right: 8px;
+                padding: 5px 8px;
+                border-radius: 8px;
+                font-size: 11px;
+                font-weight: 700;
+                text-align: center;
+                color: #ffffff;
+                display: none;
+                z-index: 6;
+              }
+              .pip-zoning {
+                position: absolute;
+                inset: 0;
+                display: none;
+                align-items: center;
+                justify-content: center;
+                text-align: center;
+                padding: 12px;
+                border: 8px solid #22d3ee;
+                background: rgba(8, 47, 73, 0.52);
+                animation: pipBlink 1.1s ease-in-out infinite;
+                z-index: 4;
+                pointer-events: none;
+              }
+              .pip-zoning-box {
+                background: rgba(8, 47, 73, 0.92);
+                border: 1.5px solid #67e8f9;
+                border-radius: 12px;
+                padding: 8px 12px;
+                color: #ecfeff;
+              }
+              .pip-zoning-box b { display: block; font-size: 12px; color: #67e8f9; margin-bottom: 2px; }
+              .pip-zoning-box span { font-size: 10.5px; }
+              .pip-break {
+                position: absolute;
+                inset: 0;
+                display: none;
+                align-items: center;
+                justify-content: center;
+                text-align: center;
+                background: rgba(20, 83, 45, 0.86);
+                color: #ecfdf5;
+                z-index: 4;
+                padding: 12px;
+              }
+              @keyframes pipBlink {
+                0%, 100% { box-shadow: inset 0 0 18px rgba(6,182,212,0.3); border-color: rgba(34,211,238,0.35); }
+                50% { box-shadow: inset 0 0 65px rgba(6,182,212,0.95); border-color: rgba(165,243,252,1); }
+              }
+            </style>
+          `;
+
+          pw.document.body.innerHTML = `
+            <div id="pipWrap" class="pip-wrap st-fokus">
+              <video id="pipVideo" autoplay playsinline muted></video>
+              <div class="pip-shade"></div>
+              <div class="pip-top">
+                <div class="pip-pill">
+                  <span id="pipDot" class="pip-dot"></span>
+                  <span id="pipStatus">FOKUS</span>
+                </div>
+                <div id="pipClock" class="pip-clock">25:00</div>
+              </div>
+              <div id="pipZoning" class="pip-zoning">
+                <div class="pip-zoning-box">
+                  <b>TERMENUNG (TANPA SUARA)</b>
+                  <span>Gerakkan kepala untuk menutup</span>
+                </div>
+              </div>
+              <div id="pipBreak" class="pip-break">
+                <div>
+                  <b style="font-size:13px; color:#86efac;">WAKTU ISTIRAHAT</b>
+                  <div style="font-size:11px; margin-top:3px;">Lepaskan mata dari layar sejenak</div>
+                </div>
+              </div>
+              <div id="pipAlert" class="pip-alert"></div>
+              <div class="pip-bottom">
+                <span id="pipMeta" class="pip-meta">Fokus 100%</span>
+                <div class="pip-btns">
+                  <button id="pipBtnMute" class="pip-btn" type="button">Suara: ON</button>
+                  <button id="pipBtnBack" class="pip-btn" type="button">Buka Tab</button>
+                </div>
+              </div>
+            </div>
+          `;
+
+          pipVideoEl = pw.document.getElementById("pipVideo");
+          pipVideoEl.srcObject = stream;
+          const bVal = Number(inputBrightness.value) || 1.45;
+          pipVideoEl.style.filter = `brightness(${bVal}) contrast(1.06)`;
+          await pipVideoEl.play().catch(() => {});
+
+          pipEls = {
+            wrap: pw.document.getElementById("pipWrap"),
+            dot: pw.document.getElementById("pipDot"),
+            status: pw.document.getElementById("pipStatus"),
+            clock: pw.document.getElementById("pipClock"),
+            zoning: pw.document.getElementById("pipZoning"),
+            brk: pw.document.getElementById("pipBreak"),
+            alert: pw.document.getElementById("pipAlert"),
+            meta: pw.document.getElementById("pipMeta"),
+            btnMute: pw.document.getElementById("pipBtnMute"),
+            btnBack: pw.document.getElementById("pipBtnBack")
+          };
+
+          pipEls.btnMute.textContent = muted ? "Suara: MUTE" : "Suara: ON";
+          pipEls.btnMute.addEventListener("click", () => btnMute.click());
+          pipEls.btnBack.addEventListener("click", () => {
+            window.focus();
+            closePip();
+          });
+
+          pw.addEventListener("pagehide", () => {
+            pipWin = null;
+            pipVideoEl = null;
+            pipEls = null;
+            syncPipButtonState();
+          });
+
+          updatePipWindowUI();
+          syncPipButtonState();
+          return;
+        } catch (err) {
+          pipWin = null;
+          pipVideoEl = null;
+          pipEls = null;
+        }
+      }
+
+      // Lapisan 2: Video PiP Standar via Canvas Komposit (Android Chrome/Edge & Browser Desktop lain)
+      if (document.pictureInPictureEnabled && typeof pipFallbackVideo.requestPictureInPicture === "function") {
+        try {
+          await prepareFallbackPipVideo();
+          await pipFallbackVideo.requestPictureInPicture();
+          isFallbackPipActive = true;
+          syncPipButtonState();
+          return;
+        } catch (err) {
+          try {
+            await video.requestPictureInPicture();
+            syncPipButtonState();
+            return;
+          } catch (e2) {}
+        }
+      }
+
+      // Lapisan 3: Safari / iOS WebKit Picture-in-Picture
+      if (typeof pipFallbackVideo.webkitSupportsPresentationMode === "function" &&
+          pipFallbackVideo.webkitSupportsPresentationMode("picture-in-picture")) {
+        try {
+          await prepareFallbackPipVideo();
+          pipFallbackVideo.webkitSetPresentationMode("picture-in-picture");
+          isFallbackPipActive = true;
+          syncPipButtonState();
+          return;
+        } catch (err) {
+          if (typeof video.webkitSetPresentationMode === "function") {
+            try {
+              video.webkitSetPresentationMode("picture-in-picture");
+              syncPipButtonState();
+              return;
+            } catch (e2) {}
+          }
+        }
+      }
+
+      alert("Browser HP ini membatasi jendela melayang (PiP) untuk kamera. Tips: gunakan fitur Split Screen / Layar Belah bawaan HP atau biarkan halaman ini tetap terbuka (layar otomatis dijaga tetap menyala).");
+    }
+
+    pipFallbackVideo.addEventListener("leavepictureinpicture", () => {
+      isFallbackPipActive = false;
+      syncPipButtonState();
+    });
+    video.addEventListener("leavepictureinpicture", syncPipButtonState);
+    pipFallbackVideo.addEventListener("webkitpresentationmodechanged", () => {
+      isFallbackPipActive = pipFallbackVideo.webkitPresentationMode === "picture-in-picture";
+      syncPipButtonState();
+    });
+    video.addEventListener("webkitpresentationmodechanged", syncPipButtonState);
+
+    function updatePipWindowUI() {
+      if (!pipWin || pipWin.closed || !pipEls) return;
+      const st = lastUiState;
+      pipEls.clock.textContent = st.clockStr;
+      pipEls.status.textContent = st.phase === "BREAK" ? "ISTIRAHAT" : st.status;
+      pipEls.meta.textContent = `Fokus ${st.pctFocus.toFixed(0)}%`;
+      pipEls.btnMute.textContent = muted ? "Suara: MUTE" : "Suara: ON";
+
+      if (st.phase === "BREAK") {
+        pipEls.wrap.className = "pip-wrap st-fokus";
+        pipEls.dot.style.background = "#4ade80";
+        pipEls.brk.style.display = "flex";
+        pipEls.zoning.style.display = "none";
+        pipEls.alert.style.display = "none";
+        return;
+      }
+
+      pipEls.brk.style.display = "none";
+      pipEls.zoning.style.display = st.status === "TERMENUNG" ? "flex" : "none";
+
+      if (st.status === "FOKUS") {
+        pipEls.wrap.className = "pip-wrap st-fokus";
+        pipEls.dot.style.background = "#22c55e";
+        pipEls.alert.style.display = "none";
+      } else if (st.status === "KETIDURAN") {
+        pipEls.wrap.className = "pip-wrap st-ketiduran";
+        pipEls.dot.style.background = "#ef4444";
+        pipEls.alert.style.display = "block";
+        pipEls.alert.style.background = "rgba(220, 38, 38, 0.92)";
+        pipEls.alert.textContent = "KETIDURAN! Segera bangun";
+      } else if (st.status === "TERDISTRAKSI") {
+        pipEls.wrap.className = "pip-wrap st-distraksi";
+        pipEls.dot.style.background = "#f97316";
+        pipEls.alert.style.display = "block";
+        pipEls.alert.style.background = "rgba(234, 88, 12, 0.92)";
+        pipEls.alert.textContent = st.warningText || "Terdistraksi";
+      } else if (st.status === "TERMENUNG") {
+        pipEls.wrap.className = "pip-wrap st-termenung";
+        pipEls.dot.style.background = "#22d3ee";
+        pipEls.alert.style.display = "none";
+      }
+    }
+
+    function drawFallbackPipFrame() {
+      const w = pipFallbackCanvas.width;
+      const h = pipFallbackCanvas.height;
+      pipFallbackCtx.clearRect(0, 0, w, h);
+
+      if (video.readyState >= 2) {
+        pipFallbackCtx.save();
+        pipFallbackCtx.translate(w, 0);
+        pipFallbackCtx.scale(-1, 1);
+        const bVal = Number(inputBrightness.value) || 1.45;
+        pipFallbackCtx.filter = `brightness(${bVal}) contrast(1.06)`;
+        pipFallbackCtx.drawImage(video, 0, 0, w, h);
+        pipFallbackCtx.restore();
+      } else {
+        pipFallbackCtx.fillStyle = "#1c1917";
+        pipFallbackCtx.fillRect(0, 0, w, h);
+      }
+
+      const st = lastUiState;
+      let borderColor = "#22c55e";
+      if (st.status === "TERDISTRAKSI") borderColor = "#f97316";
+      else if (st.status === "KETIDURAN") borderColor = "#ef4444";
+      else if (st.status === "TERMENUNG") borderColor = "#22d3ee";
+
+      if (st.phase === "BREAK") {
+        pipFallbackCtx.fillStyle = "rgba(20, 83, 45, 0.82)";
+        pipFallbackCtx.fillRect(0, 0, w, h);
+      } else if (st.status === "TERMENUNG") {
+        const pulse = (Math.sin(performance.now() / 220) + 1) / 2;
+        pipFallbackCtx.fillStyle = `rgba(6, 182, 212, ${0.18 + pulse * 0.35})`;
+        pipFallbackCtx.fillRect(0, 0, w, h);
+      }
+
+      pipFallbackCtx.strokeStyle = borderColor;
+      pipFallbackCtx.lineWidth = 14;
+      pipFallbackCtx.strokeRect(0, 0, w, h);
+
+      pipFallbackCtx.fillStyle = "rgba(24, 22, 20, 0.82)";
+      pipFallbackCtx.fillRect(14, 14, 174, 34);
+      pipFallbackCtx.fillRect(w - 118, 14, 104, 34);
+
+      pipFallbackCtx.fillStyle = "#ffffff";
+      pipFallbackCtx.font = "bold 16px system-ui, sans-serif";
+      pipFallbackCtx.fillText(st.phase === "BREAK" ? "ISTIRAHAT" : st.status, 26, 37);
+
+      pipFallbackCtx.fillStyle = "#fdba74";
+      pipFallbackCtx.font = "bold 20px monospace";
+      pipFallbackCtx.fillText(st.clockStr, w - 104, 38);
+
+      if (st.status === "TERMENUNG" && st.phase !== "BREAK") {
+        pipFallbackCtx.fillStyle = "rgba(8, 47, 73, 0.92)";
+        pipFallbackCtx.fillRect(48, h / 2 - 32, w - 96, 64);
+        pipFallbackCtx.fillStyle = "#67e8f9";
+        pipFallbackCtx.font = "bold 17px system-ui, sans-serif";
+        pipFallbackCtx.fillText("TERMENUNG (TANPA SUARA)", 118, h / 2 - 4);
+        pipFallbackCtx.fillStyle = "#ecfeff";
+        pipFallbackCtx.font = "14px system-ui, sans-serif";
+        pipFallbackCtx.fillText("Gerakkan kepala untuk menutup", 136, h / 2 + 18);
+      }
+    }
+
+    function registerAutoPipHandler() {
+      if (!("mediaSession" in navigator)) return;
+      try {
+        navigator.mediaSession.setActionHandler("enterpictureinpicture", () => {
+          if (running && !isPipOpen()) {
+            openPip();
+          }
+        });
+      } catch (e) {}
+    }
+
+    btnPip.addEventListener("click", openPip);
+
+    // ==========================================
+    // 4. TAB, MATA KULIAH, POSISI, TO-DO & GRAFIK HARIAN
+    // ==========================================
+    const tabButtons = document.querySelectorAll(".tab-btn");
+    const tabPanes = document.querySelectorAll(".tab-pane");
+
+    function switchTab(targetId) {
+      tabButtons.forEach(b => b.classList.toggle("active", b.dataset.tab === targetId));
+      tabPanes.forEach(p => p.classList.toggle("active", p.id === targetId));
+    }
+
+    tabButtons.forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    function getTodayKey() {
+      return new Date().toLocaleDateString("sv-SE");
+    }
+
+    function loadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function saveJSON(key, val) {
+      try {
+        localStorage.setItem(key, JSON.stringify(val));
+      } catch (e) {}
+    }
+
+    let subjects = loadJSON(STORAGE_SUBJECTS, DEFAULT_SUBJECTS);
+    if (!Array.isArray(subjects) || subjects.length === 0) subjects = [...DEFAULT_SUBJECTS];
+    selectedSubjectName = subjects[0].name;
+
+    let todos = loadJSON(STORAGE_TODOS, [
+      { id: 1, text: "Selesaikan baca Bab 2", done: false },
+      { id: 2, text: "Catat poin penting materi", done: false }
+    ]);
+
+    let dailyStore = loadJSON(STORAGE_DAILY, { date: getTodayKey(), secondsBySubject: {} });
+    if (dailyStore.date !== getTodayKey()) {
+      dailyStore = { date: getTodayKey(), secondsBySubject: {} };
+      saveJSON(STORAGE_DAILY, dailyStore);
+    }
+
+    function getCurrentSubjectObj() {
+      return subjects.find(s => s.name === selectedSubjectName) || subjects[0];
+    }
+
+    function updateMetaBadges() {
+      const sub = getCurrentSubjectObj();
+      hudSubject.textContent = sub.name;
+      hudSubject.style.background = sub.color;
+      hudPosition.textContent = `Posisi: ${selectedPosition}`;
+    }
+
+    function renderSubjectChips() {
+      subjectChipsEl.innerHTML = "";
+      subjects.forEach(s => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "choice-chip" + (s.name === selectedSubjectName ? " active" : "");
+
+        const dot = document.createElement("span");
+        dot.className = "chip-dot";
+        dot.style.background = s.color;
+
+        btn.appendChild(dot);
+        btn.appendChild(document.createTextNode(s.name));
+        btn.addEventListener("click", () => {
+          selectedSubjectName = s.name;
+          renderSubjectChips();
+          updateMetaBadges();
+        });
+        subjectChipsEl.appendChild(btn);
+      });
+      updateMetaBadges();
+    }
+
+    btnAddSubject.addEventListener("click", () => {
+      const name = inputNewSubject.value.trim();
+      if (!name) return;
+      const existing = subjects.find(s => s.name.toLowerCase() === name.toLowerCase());
+      if (existing) {
+        selectedSubjectName = existing.name;
+      } else {
+        const color = COLOR_PALETTE[subjects.length % COLOR_PALETTE.length];
+        subjects.push({ name, color });
+        selectedSubjectName = name;
+        saveJSON(STORAGE_SUBJECTS, subjects);
+      }
+      renderSubjectChips();
+      renderDailyChart();
+      inputNewSubject.value = "";
+    });
+
+    inputNewSubject.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") btnAddSubject.click();
+    });
+
+    positionChipsEl.querySelectorAll(".choice-chip").forEach(btn => {
+      btn.addEventListener("click", () => {
+        selectedPosition = btn.dataset.pos;
+        positionChipsEl.querySelectorAll(".choice-chip").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        updateMetaBadges();
+      });
+    });
+
+    function renderTodos() {
+      todoListEl.innerHTML = "";
+      let doneCount = 0;
+
+      if (todos.length === 0) {
+        const empty = document.createElement("li");
+        empty.className = "note";
+        empty.textContent = "Belum ada target tugas untuk sesi ini.";
+        todoListEl.appendChild(empty);
+      } else {
+        todos.forEach(item => {
+          if (item.done) doneCount += 1;
+          const li = document.createElement("li");
+          li.className = "todo-item" + (item.done ? " done" : "");
+
+          const label = document.createElement("label");
+          label.className = "todo-left";
+
+          const cb = document.createElement("input");
+          cb.type = "checkbox";
+          cb.checked = item.done;
+          cb.addEventListener("change", () => {
+            item.done = cb.checked;
+            saveJSON(STORAGE_TODOS, todos);
+            renderTodos();
+          });
+
+          const span = document.createElement("span");
+          span.className = "todo-text";
+          span.textContent = item.text;
+
+          label.appendChild(cb);
+          label.appendChild(span);
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "todo-del";
+          delBtn.textContent = "Hapus";
+          delBtn.addEventListener("click", () => {
+            todos = todos.filter(t => t.id !== item.id);
+            saveJSON(STORAGE_TODOS, todos);
+            renderTodos();
+          });
+
+          li.appendChild(label);
+          li.appendChild(delBtn);
+          todoListEl.appendChild(li);
+        });
+      }
+      todoCountEl.textContent = `${doneCount}/${todos.length} selesai`;
+    }
+
+    function addTodo() {
+      const text = todoInput.value.trim();
+      if (!text) return;
+      todos.push({ id: Date.now(), text, done: false });
+      saveJSON(STORAGE_TODOS, todos);
+      todoInput.value = "";
+      renderTodos();
+    }
+
+    btnAddTodo.addEventListener("click", addTodo);
+    todoInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") addTodo();
+    });
+
+    function formatMinSec(totalSeconds) {
+      const sec = Math.floor(totalSeconds);
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      if (h > 0) return `${h} jam ${m} mnt`;
+      return `${m} mnt ${s} dtk`;
+    }
+
+    function renderDailyChart() {
+      if (dailyStore.date !== getTodayKey()) {
+        dailyStore = { date: getTodayKey(), secondsBySubject: {} };
+        saveJSON(STORAGE_DAILY, dailyStore);
+      }
+
+      dailyDateLabel.textContent = new Date().toLocaleDateString("id-ID", {
+        weekday: "long", day: "numeric", month: "long", year: "numeric"
+      });
+
+      const entries = Object.entries(dailyStore.secondsBySubject)
+        .filter(([, sec]) => sec >= 1)
+        .sort((a, b) => b[1] - a[1]);
+
+      const totalSec = entries.reduce((acc, [, sec]) => acc + sec, 0);
+      dailyTotalText.textContent = formatMinSec(totalSec);
+
+      dailyChartContainer.innerHTML = "";
+      if (entries.length === 0) {
+        const p = document.createElement("p");
+        p.className = "note";
+        p.textContent = "Belum ada durasi fokus tercatat hari ini. Batang warna akan otomatis terisi saat sesi dimulai.";
+        dailyChartContainer.appendChild(p);
+        return;
+      }
+
+      const maxSec = Math.max(...entries.map(([, s]) => s), 1);
+      entries.forEach(([name, sec]) => {
+        const subObj = subjects.find(s => s.name === name);
+        const color = subObj ? subObj.color : "#ea580c";
+        const pctTotal = totalSec > 0 ? Math.round((sec / totalSec) * 100) : 0;
+        const barWidth = Math.max(5, (sec / maxSec) * 100);
+
+        const wrap = document.createElement("div");
+        wrap.className = "ypt-bar-item";
+
+        const meta = document.createElement("div");
+        meta.className = "ypt-bar-meta";
+
+        const left = document.createElement("span");
+        left.className = "ypt-bar-name";
+        const dot = document.createElement("span");
+        dot.className = "chip-dot";
+        dot.style.background = color;
+        left.appendChild(dot);
+        left.appendChild(document.createTextNode(name));
+
+        const right = document.createElement("span");
+        right.style.color = "var(--muted)";
+        right.textContent = `${formatMinSec(sec)} (${pctTotal}%)`;
+
+        meta.appendChild(left);
+        meta.appendChild(right);
+
+        const track = document.createElement("div");
+        track.className = "ypt-track";
+        const fill = document.createElement("div");
+        fill.className = "ypt-fill";
+        fill.style.width = `${barWidth}%`;
+        fill.style.background = color;
+        track.appendChild(fill);
+
+        wrap.appendChild(meta);
+        wrap.appendChild(track);
+        dailyChartContainer.appendChild(wrap);
+      });
+    }
+
+    btnResetDaily.addEventListener("click", () => {
+      dailyStore = { date: getTodayKey(), secondsBySubject: {} };
+      saveJSON(STORAGE_DAILY, dailyStore);
+      renderDailyChart();
+    });
+
+    function applyBrightness() {
+      const val = Number(inputBrightness.value) || 1.45;
+      const filterStr = `brightness(${val}) contrast(1.06)`;
+      video.style.filter = filterStr;
+      if (pipVideoEl) pipVideoEl.style.filter = filterStr;
+      brightnessVal.textContent = `${Math.round(val * 100)}%`;
+    }
+    inputBrightness.addEventListener("input", applyBrightness);
+    applyBrightness();
+
+    btnToggleHud.addEventListener("click", () => {
+      showSensor = !showSensor;
+      sensorCard.classList.toggle("hidden", !showSensor);
+      btnToggleHud.textContent = showSensor ? "Sensor: ON" : "Sensor: OFF";
+    });
+
+    btnTheme.addEventListener("click", () => {
+      document.body.classList.toggle("dark-mode");
+      const isDark = document.body.classList.contains("dark-mode");
+      btnTheme.textContent = isDark ? "Mode Terang" : "Mode Gelap";
+    });
+
+    document.getElementById("inputFocusMin").addEventListener("change", () => {
+      if (!running) {
+        const m = Math.max(1, Number(document.getElementById("inputFocusMin").value) || 25);
+        document.getElementById("pomoClock").textContent = formatClock(m * 60);
+      }
+    });
+
+    renderSubjectChips();
+    renderTodos();
+    renderDailyChart();
+
+    // ==========================================
+    // 5. AUDIO SINTESIS & GETARAN HP
+    // ==========================================
+    function ensureAudioContext() {
+      if (!audioCtx) {
+        const AudioClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioClass) audioCtx = new AudioClass();
+      }
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+    }
+
+    function playTone(freq, startOffset, duration, volume = 0.35, type = "sine") {
+      if (!audioCtx || muted) return;
+      if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+      const now = audioCtx.currentTime + startOffset;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(volume, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    }
+
+    function triggerDrowsyAlert() {
+      playTone(1174.7, 0.00, 0.16, 0.50, "triangle");
+      playTone(1568.0, 0.18, 0.16, 0.55, "triangle");
+      playTone(2093.0, 0.36, 0.32, 0.60, "triangle");
+      if (navigator.vibrate) navigator.vibrate([400, 150, 400, 150, 600]);
+    }
+
+    function triggerDistractAlert(level = 1) {
+      const vol = level >= 2 ? 0.5 : 0.38;
+      playTone(784.0, 0.00, 0.16, vol, "sine");
+      playTone(1046.5, 0.16, 0.28, vol + 0.05, "sine");
+      if (level >= 2) playTone(1318.5, 0.34, 0.25, vol + 0.05, "sine");
+    }
+
+    function triggerPomodoroBell() {
+      playTone(523.25, 0.00, 0.25, 0.35, "sine");
+      playTone(659.25, 0.20, 0.35, 0.35, "sine");
+      if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+    }
+
+    // ==========================================
+    // 6. MUAT MODEL AI
+    // ==========================================
+    function withTimeout(promise, ms, label) {
+      return Promise.race([
+        promise,
+        new Promise((_, reject) =>
+          setTimeout(() => reject(new Error(`Timeout saat ${label} (${ms / 1000} dtk)`)), ms)
+        )
+      ]);
+    }
+
+    async function initModel() {
+      btnRetryModel.style.display = "none";
+      modelPill.className = "model-pill";
+
+      const cdnList = [
+        {
+          name: "jsDelivr",
+          bundle: "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs",
+          wasm: "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
+        },
+        {
+          name: "unpkg",
+          bundle: "https://unpkg.com/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs",
+          wasm: "https://unpkg.com/@mediapipe/tasks-vision@0.10.14/wasm"
+        },
+        {
+          name: "jsDelivr-alt",
+          bundle: "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.18/vision_bundle.mjs",
+          wasm: "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.18/wasm"
+        }
+      ];
+
+      let visionModule = null;
+      let activeCdn = null;
+      let lastError = null;
+
+      for (const cdn of cdnList) {
+        try {
+          modelStatus.textContent = `[1/3] Memuat AI (${cdn.name})...`;
+          visionModule = await withTimeout(import(cdn.bundle), 15000, `mengunduh dari ${cdn.name}`);
+          activeCdn = cdn;
+          break;
+        } catch (err) {
+          lastError = err;
+        }
+      }
+
+      if (!visionModule || !activeCdn) {
+        modelPill.className = "model-pill error";
+        modelStatus.textContent = "Gagal memuat AI: " + (lastError ? lastError.message : "Unknown");
+        btnRetryModel.style.display = "inline-block";
+        return;
+      }
+
+      try {
+        const { FaceLandmarker, FilesetResolver } = visionModule;
+
+        modelStatus.textContent = "[2/3] Menyiapkan WASM...";
+        const vision = await withTimeout(
+          FilesetResolver.forVisionTasks(activeCdn.wasm),
+          20000,
+          "memuat WASM"
+        );
+
+        let modelUrl = "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task";
+        try {
+          const localCheck = await fetch("/face_landmarker.task", { method: "HEAD" });
+          if (localCheck.ok) modelUrl = "/face_landmarker.task";
+        } catch (e) {}
+
+        modelStatus.textContent = modelUrl.startsWith("/")
+          ? "[3/3] Memuat model lokal..."
+          : "[3/3] Mengunduh model wajah...";
+
+        faceLandmarker = await withTimeout(
+          FaceLandmarker.createFromOptions(vision, {
+            baseOptions: { modelAssetPath: modelUrl, delegate: "CPU" },
+            runningMode: "VIDEO",
+            numFaces: 1,
+            minFaceDetectionConfidence: 0.5,
+            minFacePresenceConfidence: 0.5,
+            minTrackingConfidence: 0.5
+          }),
+          30000,
+          "memuat model wajah"
+        );
+
+        modelPill.className = "model-pill ready";
+        modelStatus.textContent = "Model AI siap";
+        btnStart.disabled = false;
+      } catch (err) {
+        modelPill.className = "model-pill error";
+        modelStatus.textContent = "Gagal: " + err.message;
+        btnRetryModel.style.display = "inline-block";
+      }
+    }
+
+    btnRetryModel.addEventListener("click", initModel);
+
+    // ==========================================
+    // 7. PERHITUNGAN EAR, HEAD POSE & LOOP DETEKSI
+    // ==========================================
+    function dist2D(a, b) {
+      return Math.hypot(a.x - b.x, a.y - b.y);
+    }
+
+    function calculateEAR(landmarks, indices, w, h) {
+      const pts = indices.map(i => ({ x: landmarks[i].x * w, y: landmarks[i].y * h }));
+      const v1 = dist2D(pts[1], pts[5]);
+      const v2 = dist2D(pts[2], pts[4]);
+      const horiz = dist2D(pts[0], pts[3]);
+      const ear = horiz === 0 ? 0 : (v1 + v2) / (2.0 * horiz);
+      return { ear, pts };
+    }
+
+    function calculateHeadPose(landmarks, w, h) {
+      const p33 = landmarks[33];
+      const p263 = landmarks[263];
+      const p10 = landmarks[10];
+      const p152 = landmarks[152];
+
+      const ex = (p263.x - p33.x) * w;
+      const ey = (p263.y - p33.y) * h;
+      const ez = (p263.z - p33.z) * w;
+      const yaw = Math.atan2(ez, Math.hypot(ex, ey)) * (180 / Math.PI);
+
+      const fx = (p152.x - p10.x) * w;
+      const fy = (p152.y - p10.y) * h;
+      const fz = (p152.z - p10.z) * w;
+      const pitch = Math.atan2(fz, Math.hypot(fx, fy)) * (180 / Math.PI);
+
+      return { yaw, pitch };
+    }
+
+    function formatClock(sec) {
+      const s = Math.max(0, Math.ceil(sec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+    }
+
+    function loop() {
+      if (!running) return;
+      animId = requestAnimationFrame(loop);
+      processFrame();
+    }
+
+    function processFrame() {
+      if (!running || !faceLandmarker) return;
+
+      const now = performance.now();
+      lastFrameProcessMs = now;
+
+      const sourceVideo = (pipVideoEl && pipVideoEl.readyState >= 2) ? pipVideoEl : video;
+      if (!sourceVideo || sourceVideo.readyState < 2) return;
+
+      const vw = sourceVideo.videoWidth || 640;
+      const vh = sourceVideo.videoHeight || 480;
+      if (canvas.width !== vw || canvas.height !== vh) {
+        canvas.width = vw;
+        canvas.height = vh;
+      }
+
+      const dt = Math.min(0.6, Math.max(0, (now - prevFrameTime) / 1000));
+      prevFrameTime = now;
+
+      const focusMin = Math.max(1, Number(document.getElementById("inputFocusMin").value) || 25);
+      const breakMin = Math.max(1, Number(document.getElementById("inputBreakMin").value) || 5);
+      pomoRemainingSec -= dt;
+      if (pomoRemainingSec <= 0) {
+        triggerPomodoroBell();
+        if (pomoPhase === "FOCUS") {
+          pomoPhase = "BREAK";
+          pomoCycles += 1;
+          pomoRemainingSec = breakMin * 60;
+        } else {
+          pomoPhase = "FOCUS";
+          pomoRemainingSec = focusMin * 60;
+          stillAnchor = null;
+          stillStart = null;
+          inZoningState = false;
+        }
+      }
+
+      const clockStr = formatClock(pomoRemainingSec);
+      document.getElementById("pomoPhase").textContent = pomoPhase === "FOCUS" ? "POMODORO FOKUS" : "ISTIRAHAT";
+      document.getElementById("pomoClock").textContent = clockStr;
+      fsClockPill.textContent = `${pomoPhase === "FOCUS" ? "FOKUS" : "ISTIRAHAT"} ${clockStr}`;
+      document.getElementById("pomoCycle").textContent = pomoCycles;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      if (pomoPhase === "BREAK") {
+        breakOverlay.style.display = "flex";
+        zoningOverlay.style.display = "none";
+        alertBanner.style.display = "none";
+        stage.className = "st-fokus";
+        statusBadge.textContent = "ISTIRAHAT";
+        statusDot.style.background = "#4ade80";
+        lastUiState = {
+          status: "ISTIRAHAT",
+          clockStr,
+          phase: "BREAK",
+          pctFocus: lastUiState.pctFocus,
+          warningText: ""
+        };
+        updatePipWindowUI();
+        if (isFallbackPipActive) drawFallbackPipFrame();
+        return;
+      } else {
+        breakOverlay.style.display = "none";
+      }
+
+      const earThreshold = Number(document.getElementById("inputEarThreshold").value) || 0.18;
+      const angleLimit = Number(document.getElementById("inputAngleLimit").value) || 25;
+      const drowsyLimit = Number(document.getElementById("inputDrowsySec").value) || 7.0;
+      const zoningLimit = Number(document.getElementById("inputZoningSec").value) || 180;
+      const distTrigger = Math.max(1, Number(document.getElementById("inputDistTrigger").value) || 5);
+      const distWindowMs = (Number(document.getElementById("inputDistWindow").value) || 10) * 60 * 1000;
+
+      distractionTimestamps = distractionTimestamps.filter(ts => (now - ts) <= distWindowMs);
+      const recentDistCount = distractionTimestamps.length;
+
+      let dynamicDistTolerance = 3.0;
+      let dynamicDistCooldownMs = 4000;
+      if (recentDistCount >= distTrigger + 3) {
+        dynamicDistTolerance = 2.0;
+        dynamicDistCooldownMs = 2200;
+      } else if (recentDistCount >= distTrigger) {
+        dynamicDistTolerance = 2.5;
+        dynamicDistCooldownMs = 3000;
+      }
+
+      let tsMs = Math.floor(now);
+      if (tsMs <= lastTimestampMs) tsMs = lastTimestampMs + 1;
+      lastTimestampMs = tsMs;
+
+      let detectInput = video;
+      if (sourceVideo === pipVideoEl) {
+        if (detectCanvas.width !== vw || detectCanvas.height !== vh) {
+          detectCanvas.width = vw;
+          detectCanvas.height = vh;
+        }
+        detectCtx.drawImage(pipVideoEl, 0, 0, vw, vh);
+        detectInput = detectCanvas;
+      }
+
+      const results = faceLandmarker.detectForVideo(detectInput, tsMs);
+
+      let status = "FOKUS";
+      let warningText = "";
+      let relYaw = 0;
+      let relPitch = 0;
+      let earAvg = 0;
+      let closedSecNow = 0;
+
+      if (results.faceLandmarks && results.faceLandmarks.length > 0) {
+        const lm = results.faceLandmarks[0];
+        const w = canvas.width;
+        const h = canvas.height;
+
+        const rEye = calculateEAR(lm, RIGHT_EYE_IDX, w, h);
+        const lEye = calculateEAR(lm, LEFT_EYE_IDX, w, h);
+        earAvg = (rEye.ear + lEye.ear) / 2;
+        latestEar = earAvg;
+
+        if (showSensor) {
+          ctx.strokeStyle = "rgba(253, 186, 116, 0.9)";
+          ctx.lineWidth = 2;
+          [rEye.pts, lEye.pts].forEach(pts => {
+            ctx.beginPath();
+            pts.forEach((p, idx) => (idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+            ctx.closePath();
+            ctx.stroke();
+          });
+        }
+
+        const pose = calculateHeadPose(lm, w, h);
+        latestRawYaw = pose.yaw;
+        latestRawPitch = pose.pitch;
+        relYaw = pose.yaw - baseYaw;
+        relPitch = pose.pitch - basePitch;
+
+        if (earAvg < earThreshold) {
+          if (!isEyeClosed) {
+            isEyeClosed = true;
+            eyeClosedStart = now;
+          }
+          closedSecNow = (now - eyeClosedStart) / 1000;
+          if (closedSecNow >= drowsyLimit) {
+            status = "KETIDURAN";
+            warningText = `Peringatan Ketiduran: Mata terpejam >= ${drowsyLimit.toFixed(1)} detik`;
+            if (!inDrowsyState) {
+              drowsyEvents += 1;
+              inDrowsyState = true;
+            }
+            if (now - lastDrowsyAlarm >= 2200) {
+              triggerDrowsyAlert();
+              lastDrowsyAlarm = now;
+            }
+          }
+        } else {
+          if (isEyeClosed) {
+            const closedSec = (now - eyeClosedStart) / 1000;
+            if (closedSec > 0.05 && closedSec < 1.0) blinkCount += 1;
+          }
+          isEyeClosed = false;
+          eyeClosedStart = null;
+          inDrowsyState = false;
+          lastDrowsyAlarm = 0;
+        }
+
+        const lookingAway = Math.abs(relYaw) > angleLimit || Math.abs(relPitch) > angleLimit;
+        if (status !== "KETIDURAN") {
+          if (lookingAway) {
+            stillStart = null;
+            stillAnchor = null;
+            inZoningState = false;
+
+            if (distractStart === null) distractStart = now;
+            const awaySec = (now - distractStart) / 1000;
+            if (awaySec >= dynamicDistTolerance) {
+              status = "TERDISTRAKSI";
+              handleDistractionEvent(now, distTrigger, distWindowMs, dynamicDistCooldownMs);
+              warningText = getDistractionBannerText(distractionTimestamps.length, distTrigger);
+            }
+          } else {
+            distractStart = null;
+            inDistractState = false;
+            lastDistractAlarm = 0;
+
+            const nose = lm[1];
+            const roll = Math.atan2((lm[263].y - lm[33].y) * h, (lm[263].x - lm[33].x) * w) * (180 / Math.PI);
+            const eyeSpan = Math.hypot(lm[263].x - lm[33].x, lm[263].y - lm[33].y);
+
+            if (!stillAnchor) {
+              stillAnchor = { yaw: relYaw, pitch: relPitch, roll, nx: nose.x, ny: nose.y, eyeSpan };
+              stillStart = now;
+            } else {
+              const dYaw = Math.abs(relYaw - stillAnchor.yaw);
+              const dPitch = Math.abs(relPitch - stillAnchor.pitch);
+              let dRoll = Math.abs(roll - stillAnchor.roll) % 360;
+              if (dRoll > 180) dRoll = 360 - dRoll;
+              const dNose = Math.hypot(nose.x - stillAnchor.nx, nose.y - stillAnchor.ny);
+              const dScale = Math.abs(eyeSpan - stillAnchor.eyeSpan) / Math.max(0.001, stillAnchor.eyeSpan);
+
+              const movedToDismiss = dYaw > 5.0 || dPitch > 5.0 || dRoll > 5.0 || dNose > 0.04 || dScale > 0.06;
+              const movedWhileCounting = dYaw > 3.0 || dPitch > 3.0 || dRoll > 3.0 || dNose > 0.025 || dScale > 0.045;
+
+              if (inZoningState) {
+                if (movedToDismiss) {
+                  inZoningState = false;
+                  stillAnchor = { yaw: relYaw, pitch: relPitch, roll, nx: nose.x, ny: nose.y, eyeSpan };
+                  stillStart = now;
+                } else {
+                  status = "TERMENUNG";
+                }
+              } else {
+                if (movedWhileCounting) {
+                  stillAnchor = { yaw: relYaw, pitch: relPitch, roll, nx: nose.x, ny: nose.y, eyeSpan };
+                  stillStart = now;
+                } else {
+                  const stillSec = (now - stillStart) / 1000;
+                  if (stillSec >= zoningLimit) {
+                    status = "TERMENUNG";
+                    zoningEvents += 1;
+                    inZoningState = true;
+                    stillAnchor = { yaw: relYaw, pitch: relPitch, roll, nx: nose.x, ny: nose.y, eyeSpan };
+                  }
+                }
+              }
+            }
+          }
+        }
+      } else {
+        isEyeClosed = false;
+        eyeClosedStart = null;
+        stillAnchor = null;
+        stillStart = null;
+        inZoningState = false;
+
+        if (distractStart === null) distractStart = now;
+        const awaySec = (now - distractStart) / 1000;
+        if (awaySec >= dynamicDistTolerance) {
+          status = "TERDISTRAKSI";
+          handleDistractionEvent(now, distTrigger, distWindowMs, dynamicDistCooldownMs);
+          warningText = "Wajah tidak terdeteksi - " + getDistractionBannerText(distractionTimestamps.length, distTrigger);
+        }
+      }
+
+      if (status === "FOKUS") {
+        focusTime += dt;
+        const subName = getCurrentSubjectObj().name;
+        dailyStore.secondsBySubject[subName] = (dailyStore.secondsBySubject[subName] || 0) + dt;
+        if (now - lastDailyRenderMs >= 1500) {
+          saveJSON(STORAGE_DAILY, dailyStore);
+          renderDailyChart();
+          lastDailyRenderMs = now;
+        }
+      } else if (status === "KETIDURAN") {
+        drowsyTime += dt;
+      } else if (status === "TERMENUNG") {
+        zoningTime += dt;
+      } else {
+        distractTime += dt;
+      }
+
+      const totalTime = focusTime + distractTime + zoningTime + drowsyTime;
+      const pctFocus = totalTime > 0 ? (focusTime / totalTime) * 100 : 100;
+      const pctDistract = totalTime > 0 ? (distractTime / totalTime) * 100 : 0;
+      const pctZoning = totalTime > 0 ? (zoningTime / totalTime) * 100 : 0;
+      const pctDrowsy = totalTime > 0 ? (drowsyTime / totalTime) * 100 : 0;
+
+      lastUiState = {
+        status,
+        clockStr,
+        phase: pomoPhase,
+        pctFocus,
+        warningText
+      };
+
+      updateVisualUI({
+        status, warningText, earAvg, earThreshold, closedSecNow, drowsyLimit,
+        relYaw, relPitch, totalTime, pctFocus, pctDistract, pctZoning, pctDrowsy,
+        distCount: distractionTimestamps.length, distTrigger,
+        stillSec: stillStart ? Math.floor((now - stillStart) / 1000) : 0
+      });
+
+      updatePipWindowUI();
+      if (isFallbackPipActive) drawFallbackPipFrame();
+    }
+
+    function handleDistractionEvent(now, distTrigger, distWindowMs, cooldownMs) {
+      if (!inDistractState) {
+        inDistractState = true;
+        totalDistractEvents += 1;
+        distractionTimestamps.push(now);
+        distractionTimestamps = distractionTimestamps.filter(ts => (now - ts) <= distWindowMs);
+
+        const c = distractionTimestamps.length;
+        let shouldSound = false;
+        let level = 1;
+        if (c === distTrigger) {
+          shouldSound = true;
+          level = 1;
+        } else if (c > distTrigger && c < distTrigger + 3) {
+          if ((c - distTrigger) % 2 === 0) {
+            shouldSound = true;
+            level = 2;
+          }
+        } else if (c >= distTrigger + 3) {
+          shouldSound = true;
+          level = 3;
+        }
+
+        if (shouldSound) {
+          triggerDistractAlert(level);
+          lastDistractAlarm = now;
+        }
+      } else {
+        const c = distractionTimestamps.length;
+        if (c >= distTrigger && lastDistractAlarm > 0 && (now - lastDistractAlarm) >= cooldownMs) {
+          triggerDistractAlert(c >= distTrigger + 3 ? 3 : 2);
+          lastDistractAlarm = now;
+        }
+      }
+    }
+
+    function getDistractionBannerText(count, trigger) {
+      if (count < trigger) return `Terdistraksi (${count}/${trigger} dalam jendela - senyap)`;
+      if (count < trigger + 3) return `Peringatan Fokus: Sudah ${count}x terdistraksi`;
+      return `Sering Terdistraksi (${count}x): Segera fokus kembali`;
+    }
+
+    function updateVisualUI(d) {
+      document.getElementById("hudEar").textContent = `${d.earAvg.toFixed(2)} / ${d.earThreshold.toFixed(2)}`;
+      document.getElementById("hudClosed").textContent = `${d.closedSecNow.toFixed(1)}/${d.drowsyLimit.toFixed(1)} dtk (${blinkCount})`;
+      document.getElementById("hudPose").textContent = `${d.relYaw.toFixed(1)}° / ${d.relPitch.toFixed(1)}°`;
+      document.getElementById("hudWinDist").textContent = `${d.distCount} / ${d.distTrigger}`;
+      document.getElementById("hudStill").textContent = `${d.stillSec} dtk`;
+      document.getElementById("hudDuration").textContent = `${Math.floor(d.totalTime)} dtk`;
+
+      document.getElementById("statFocus").textContent = `${d.pctFocus.toFixed(1)}%`;
+      document.getElementById("statDistract").textContent = `${d.pctDistract.toFixed(1)}%`;
+      document.getElementById("statZoning").textContent = `${d.pctZoning.toFixed(1)}%`;
+      document.getElementById("statDrowsy").textContent = `${d.pctDrowsy.toFixed(1)}%`;
+
+      if (d.distCount < d.distTrigger) {
+        escalationInfo.textContent = `Mode Distraksi: Senyap (${d.distCount}/${d.distTrigger} kejadian). Suara aktif di kejadian ke-${d.distTrigger}.`;
+      } else if (d.distCount < d.distTrigger + 3) {
+        escalationInfo.textContent = `Eskalasi Menengah (${d.distCount}x): Suara lebih sering, toleransi 2,5 dtk.`;
+      } else {
+        escalationInfo.textContent = `Eskalasi Tinggi (${d.distCount}x): Suara aktif tiap terdistraksi (toleransi 2,0 dtk).`;
+      }
+
+      statusBadge.textContent = d.status;
+      zoningOverlay.style.display = d.status === "TERMENUNG" ? "flex" : "none";
+
+      stage.classList.remove("st-fokus", "st-distraksi", "st-ketiduran", "st-termenung");
+      if (d.status === "FOKUS") {
+        stage.classList.add("st-fokus");
+        statusDot.style.background = "#22c55e";
+        alertBanner.style.display = "none";
+      } else if (d.status === "KETIDURAN") {
+        stage.classList.add("st-ketiduran");
+        statusDot.style.background = "#ef4444";
+        alertBanner.style.display = "block";
+        alertBanner.style.background = "rgba(220, 38, 38, 0.9)";
+        alertBanner.textContent = d.warningText;
+      } else if (d.status === "TERDISTRAKSI") {
+        stage.classList.add("st-distraksi");
+        statusDot.style.background = "#f97316";
+        alertBanner.style.display = "block";
+        alertBanner.style.background = "rgba(234, 88, 12, 0.9)";
+        alertBanner.textContent = d.warningText;
+      } else if (d.status === "TERMENUNG") {
+        stage.classList.add("st-termenung");
+        statusDot.style.background = "#22d3ee";
+        alertBanner.style.display = "none";
+      }
+    }
+
+    // ==========================================
+    // 8. KONTROL SESI, FULLSCREEN & EKSPOR CSV
+    // ==========================================
+    btnStart.addEventListener("click", async () => {
+      ensureAudioContext();
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            facingMode: "user",
+            width: { ideal: 640 },
+            height: { ideal: 480 },
+            frameRate: { ideal: 20, max: 30 }
+          },
+          audio: false
+        });
+        video.srcObject = stream;
+        await video.play();
+      } catch (err) {
+        alert("Gagal mengakses kamera. Pastikan izin kamera aktif dan dibuka lewat HTTPS.\nDetail: " + err.message);
+        return;
+      }
+
+      sessionStartDate = new Date();
+      focusTime = distractTime = zoningTime = drowsyTime = 0;
+      blinkCount = drowsyEvents = totalDistractEvents = zoningEvents = 0;
+      distractionTimestamps = [];
+      isEyeClosed = inDrowsyState = inDistractState = inZoningState = false;
+      eyeClosedStart = distractStart = stillAnchor = stillStart = null;
+      lastDrowsyAlarm = lastDistractAlarm = 0;
+      lastDailyRenderMs = 0;
+
+      pomoPhase = "FOCUS";
+      pomoCycles = 0;
+      pomoRemainingSec = (Math.max(1, Number(document.getElementById("inputFocusMin").value) || 25)) * 60;
+
+      running = true;
+      prevFrameTime = performance.now();
+      lastFrameProcessMs = prevFrameTime;
+      stageIdle.style.display = "none";
+      btnStart.disabled = true;
+      btnCalibrate.disabled = false;
+      btnSkipPhase.disabled = false;
+      btnStop.disabled = false;
+      btnPip.disabled = false;
+      summaryCard.style.display = "none";
+      updateMetaBadges();
+      requestWakeLock();
+      registerAutoPipHandler();
+      startBackgroundWorker();
+      loop();
+    });
+
+    btnCalibrate.addEventListener("click", () => {
+      baseYaw = latestRawYaw;
+      basePitch = latestRawPitch;
+      if (latestEar > 0.16 && latestEar < 0.45) {
+        const autoEar = Math.min(0.22, Math.max(0.14, Number((latestEar * 0.65).toFixed(2))));
+        document.getElementById("inputEarThreshold").value = autoEar;
+      }
+      stillAnchor = null;
+      stillStart = null;
+      inZoningState = false;
+      btnCalibrate.textContent = "Terkalibrasi!";
+      setTimeout(() => { btnCalibrate.textContent = "Kalibrasi Posisi"; }, 1400);
+    });
+
+    btnSkipPhase.addEventListener("click", () => {
+      pomoRemainingSec = 0.1;
+    });
+
+    btnStop.addEventListener("click", () => {
+      running = false;
+      stopBackgroundWorker();
+      releaseWakeLock();
+      closePip();
+      if (animId) cancelAnimationFrame(animId);
+      if (stream) stream.getTracks().forEach(t => t.stop());
+      stream = null;
+
+      stageIdle.style.display = "flex";
+      zoningOverlay.style.display = "none";
+      breakOverlay.style.display = "none";
+      alertBanner.style.display = "none";
+      stage.classList.remove("st-fokus", "st-distraksi", "st-ketiduran", "st-termenung");
+      statusBadge.textContent = "SELESAI";
+      statusDot.style.background = "#22c55e";
+
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+      if (isPseudoFs) exitPseudoFullscreen();
+
+      btnStart.disabled = false;
+      btnCalibrate.disabled = true;
+      btnSkipPhase.disabled = true;
+      btnStop.disabled = true;
+      btnPip.disabled = true;
+
+      saveJSON(STORAGE_DAILY, dailyStore);
+      renderDailyChart();
+
+      const totalTime = focusTime + distractTime + zoningTime + drowsyTime;
+      if (totalTime > 0) {
+        const end = new Date();
+        const aktivitas = getCurrentSubjectObj().name;
+        const doneTasks = todos.filter(t => t.done).length;
+
+        const record = {
+          waktu_mulai: sessionStartDate.toLocaleString("sv-SE"),
+          waktu_selesai: end.toLocaleString("sv-SE"),
+          aktivitas_matkul: aktivitas,
+          posisi_uji: selectedPosition,
+          durasi_detik: totalTime.toFixed(1),
+          persen_fokus: ((focusTime / totalTime) * 100).toFixed(2),
+          persen_terdistraksi: ((distractTime / totalTime) * 100).toFixed(2),
+          persen_termenung: ((zoningTime / totalTime) * 100).toFixed(2),
+          persen_ketiduran: ((drowsyTime / totalTime) * 100).toFixed(2),
+          total_kedipan: blinkCount,
+          kejadian_distraksi: totalDistractEvents,
+          kejadian_termenung: zoningEvents,
+          kejadian_ketiduran: drowsyEvents,
+          siklus_pomodoro: pomoCycles,
+          tugas_selesai: `${doneTasks}/${todos.length}`
+        };
+        sessionLogs.push(record);
+        btnDownloadCsv.disabled = false;
+
+        summaryContent.innerHTML = `
+          <div class="summary-item"><span>Aktivitas &amp; Posisi</span><b>${record.aktivitas_matkul} (${record.posisi_uji})</b></div>
+          <div class="summary-item"><span>Durasi &amp; Pomodoro</span><b>${record.durasi_detik} dtk &bull; ${record.siklus_pomodoro} siklus</b></div>
+          <div class="summary-item"><span>Fokus / Terdistraksi</span><b>${record.persen_fokus}% / ${record.persen_terdistraksi}% (${record.kejadian_distraksi}x)</b></div>
+          <div class="summary-item"><span>Termenung / Ketiduran</span><b>${record.persen_termenung}% (${record.kejadian_termenung}x) / ${record.persen_ketiduran}% (${record.kejadian_ketiduran}x)</b></div>
+          <div class="summary-item"><span>Total Kedipan</span><b>${record.total_kedipan} kedipan</b></div>
+          <div class="summary-item"><span>Tugas Selesai</span><b>${record.tugas_selesai}</b></div>
+        `;
+        summaryCard.style.display = "block";
+        switchTab("tabDaily");
+      }
+    });
+
+    btnMute.addEventListener("click", () => {
+      muted = !muted;
+      btnMute.textContent = muted ? "Suara: MUTE" : "Suara: ON";
+      if (pipEls && pipEls.btnMute) {
+        pipEls.btnMute.textContent = muted ? "Suara: MUTE" : "Suara: ON";
+      }
+    });
+
+    function enterPseudoFullscreen() {
+      isPseudoFs = true;
+      stage.classList.add("pseudo-fullscreen");
+      document.body.classList.add("lock-scroll");
+      btnFullscreen.textContent = "Keluar";
+    }
+
+    function exitPseudoFullscreen() {
+      isPseudoFs = false;
+      stage.classList.remove("pseudo-fullscreen");
+      document.body.classList.remove("lock-scroll");
+      btnFullscreen.textContent = "Fullscreen";
+    }
+
+    async function toggleFullscreen() {
+      const nativeFs = document.fullscreenElement || document.webkitFullscreenElement;
+      if (!nativeFs && !isPseudoFs) {
+        try {
+          if (stage.requestFullscreen) {
+            await stage.requestFullscreen();
+            btnFullscreen.textContent = "Keluar";
+          } else if (stage.webkitRequestFullscreen) {
+            stage.webkitRequestFullscreen();
+            btnFullscreen.textContent = "Keluar";
+          } else {
+            enterPseudoFullscreen();
+          }
+        } catch (e) {
+          enterPseudoFullscreen();
+        }
+      } else {
+        if (nativeFs) {
+          if (document.exitFullscreen) document.exitFullscreen();
+          else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+        }
+        if (isPseudoFs) exitPseudoFullscreen();
+        btnFullscreen.textContent = "Fullscreen";
+      }
+    }
+
+    document.addEventListener("fullscreenchange", () => {
+      if (!document.fullscreenElement && !isPseudoFs) btnFullscreen.textContent = "Fullscreen";
+    });
+
+    btnFullscreen.addEventListener("click", toggleFullscreen);
+    window.addEventListener("keydown", (e) => {
+      if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
+      if (e.key === "f" || e.key === "F") toggleFullscreen();
+      if (e.key === "m" || e.key === "M") btnMute.click();
+      if ((e.key === "p" || e.key === "P") && running) openPip();
+      if (e.key === "Escape" && isPseudoFs) exitPseudoFullscreen();
+    });
+
+    btnDownloadCsv.addEventListener("click", () => {
+      if (sessionLogs.length === 0) return;
+      const headers = Object.keys(sessionLogs[0]);
+      const rows = [
+        headers.join(","),
+        ...sessionLogs.map(r => headers.map(h => `"${r[h]}"`).join(","))
+      ];
+      const blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "log_sesi_fokus_pomodoro.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    initModel();
+  </script>
+</body>
+</html>

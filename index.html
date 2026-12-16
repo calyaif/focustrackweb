@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FocusTrack - Teman Fokus Belajar & Pomodoro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ft-bg: #faf7f2;
+      --ft-card: #ffffff;
+      --ft-sub: #f5efe6;
+      --ft-ink: #1f2937;
+      --ft-muted: #6b7280;
+      --ft-accent: #ea580c;
+      --ft-accent-hover: #c2410c;
+      --ft-soft: #fff1e6;
+      --ft-border: #ece4d9;
+      --ft-green: #15803d;
+      --ft-green-bg: #dcfce7;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: var(--ft-ink);
+      background: var(--ft-bg);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+    a { text-decoration: none; }
+
+    /* NAVBAR */
+    .ft-nav-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(250, 247, 242, 0.88);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--ft-border);
+    }
+    .ft-nav {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .ft-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--ft-ink);
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+    }
+    .ft-brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #fb923c, #ea580c);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+      font-weight: 800;
+      box-shadow: 0 5px 12px rgba(234, 88, 12, 0.24);
+    }
+    .ft-nav-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+    .ft-nav-link {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--ft-muted);
+    }
+    .ft-nav-link:hover { color: var(--ft-accent); }
+
+    .ft-wrap { max-width: 1080px; margin: 0 auto; padding: 52px 24px; }
+    .ft-wrap-sm { padding-top: 28px; padding-bottom: 36px; }
+
+    /* HERO */
+    .ft-hero {
+      display: grid;
+      grid-template-columns: 1.12fr 0.88fr;
+      gap: 36px;
+      align-items: center;
+      padding: 56px 24px 44px;
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+    .ft-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--ft-soft);
+      color: var(--ft-accent);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+    .ft-hero h1 {
+      font-size: clamp(1.9rem, 3.6vw, 2.75rem);
+      line-height: 1.18;
+      margin-bottom: 14px;
+      font-weight: 800;
+      color: #111827;
+      letter-spacing: -0.025em;
+    }
+    .ft-hero p {
+      font-size: 0.98rem;
+      color: var(--ft-muted);
+      margin-bottom: 24px;
+    }
+    .ft-cta-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+    .ft-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 24px;
+      border-radius: 13px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      transition: transform 0.15s ease, background 0.15s ease;
+      cursor: pointer;
+    }
+    .ft-btn-sm { padding: 9px 16px; font-size: 0.83rem; border-radius: 10px; }
+    .ft-btn:hover { transform: translateY(-1px); }
+    .ft-btn-primary {
+      background: var(--ft-accent);
+      color: #ffffff;
+      box-shadow: 0 8px 20px rgba(234, 88, 12, 0.25);
+    }
+    .ft-btn-primary:hover { background: var(--ft-accent-hover); }
+    .ft-btn-outline {
+      background: #ffffff;
+      color: var(--ft-ink);
+      border: 1.5px solid var(--ft-border);
+    }
+    .ft-btn-outline:hover { border-color: var(--ft-accent); color: var(--ft-accent); }
+
+    /* MOCKUP PREVIEW */
+    .ft-preview {
+      background: var(--ft-card);
+      border: 1px solid var(--ft-border);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: 0 16px 40px rgba(41, 37, 36, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .ft-preview-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .ft-chip-accent {
+      background: var(--ft-accent);
+      color: #ffffff;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 4px 11px;
+      border-radius: 999px;
+    }
+    .ft-chip-soft {
+      background: var(--ft-sub);
+      color: var(--ft-muted);
+      border: 1px solid var(--ft-border);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .ft-timer-box {
+      background: linear-gradient(135deg, #292524, #1c1917);
+      color: #faf7f2;
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .ft-timer-label {
+      font-size: 0.68rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #fdba74;
+      font-weight: 700;
+    }
+    .ft-timer-num {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 2.15rem;
+      font-weight: 700;
+      line-height: 1.15;
+      margin-top: 2px;
+    }
+    .ft-status-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(34, 197, 94, 0.2);
+      color: #86efac;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+    .ft-status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #22c55e;
+    }
+    .ft-mini-section {
+      background: var(--ft-sub);
+      border: 1px solid var(--ft-border);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+    .ft-mini-title {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--ft-muted);
+      margin-bottom: 8px;
+    }
+    .ft-mini-todo { display: flex; flex-direction: column; gap: 6px; font-size: 0.8rem; }
+    .ft-todo-row { display: flex; align-items: center; gap: 8px; }
+    .ft-check {
+      width: 15px;
+      height: 15px;
+      border-radius: 4px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.65rem;
+      font-weight: 800;
+      border: 1.5px solid var(--ft-accent);
+      color: #ffffff;
+    }
+    .ft-check.done { background: var(--ft-accent); }
+    .ft-done-text { text-decoration: line-through; color: var(--ft-muted); }
+
+    .ft-mini-bars { display: flex; flex-direction: column; gap: 9px; }
+    .ft-bar-row { display: flex; justify-content: space-between; font-size: 0.78rem; margin-bottom: 4px; }
+    .ft-bar-track { height: 8px; background: #ece4d9; border-radius: 999px; overflow: hidden; }
+    .ft-bar-fill { height: 100%; border-radius: 999px; }
+
+    /* SECTIONS */
+    .ft-sec-head { text-align: center; max-width: 640px; margin: 0 auto 30px; }
+    .ft-sec-head h2 { font-size: 1.65rem; font-weight: 800; margin-bottom: 8px; color: #111827; letter-spacing: -0.02em; }
+    .ft-sec-head p { color: var(--ft-muted); font-size: 0.93rem; }
+
+    .ft-grid-6 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .ft-card {
+      background: var(--ft-card);
+      border: 1px solid var(--ft-border);
+      border-radius: 18px;
+      padding: 20px;
+    }
+    .ft-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: var(--ft-soft);
+      color: var(--ft-accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.95rem;
+      margin-bottom: 12px;
+    }
+    .ft-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 6px; color: #111827; }
+    .ft-card p { font-size: 0.85rem; color: var(--ft-muted); }
+
+    .ft-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .ft-step-num {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--ft-accent);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 6px;
+    }
+
+    .ft-privacy {
+      background: var(--ft-card);
+      border: 1.5px solid #bbf7d0;
+      border-radius: 20px;
+      padding: 26px 28px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+    }
+    .ft-privacy-badge {
+      display: inline-block;
+      background: var(--ft-green-bg);
+      color: var(--ft-green);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .ft-privacy h3 { margin-bottom: 6px; font-size: 1.15rem; color: #111827; }
+    .ft-privacy p { font-size: 0.88rem; color: var(--ft-muted); max-width: 620px; }
+
+    .ft-foot {
+      text-align: center;
+      padding: 24px;
+      border-top: 1px solid var(--ft-border);
+      font-size: 0.8rem;
+      color: var(--ft-muted);
+      background: var(--ft-sub);
+      margin-top: 24px;
+    }
+
+    @media (max-width: 900px) {
+      .ft-hero { grid-template-columns: 1fr; padding-top: 32px; }
+      .ft-grid-6 { grid-template-columns: repeat(2, 1fr); }
+      .ft-steps { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .ft-grid-6 { grid-template-columns: 1fr; }
+      .ft-nav-link { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ft-nav-wrap">
+    <nav class="ft-nav">
+      <a class="ft-brand" href="/">
+        <span class="ft-brand-mark">FT</span>
+        <span>FocusTrack</span>
+      </a>
+      <div class="ft-nav-links">
+        <a class="ft-nav-link" href="#fitur">Fitur</a>
+        <a class="ft-nav-link" href="#panduan">Cara Pakai</a>
+        <a class="ft-btn ft-btn-primary ft-btn-sm" href="/app">Buka Aplikasi</a>
+      </div>
+    </nav>
+  </div>
+
+  <section class="ft-hero">
+    <div>
+      <span class="ft-pill">Computer Vision + Pomodoro Ala Yeolpumta</span>
+      <h1>Teman Fokus Belajar dan Membaca Digital Tanpa Gangguan</h1>
+      <p>
+        Pantau atensi membaca langsung dari kamera laptop atau HP dengan tampilan hangat yang nyaman. Dilengkapi timer Pomodoro fleksibel, daftar tugas sesi, rekap grafik harian per mata kuliah, kalibrasi multi-posisi, mode mini melayang, serta deteksi termenung dan ketiduran.
+      </p>
+      <div class="ft-cta-row">
+        <a class="ft-btn ft-btn-primary" href="/app">
+          Mulai Sesi Fokus &rarr;
+        </a>
+        <a class="ft-btn ft-btn-outline" href="#panduan">
+          Lihat Cara Pakai
+        </a>
+      </div>
+    </div>
+
+    <div class="ft-preview" aria-label="Pratinjau antarmuka FocusTrack">
+      <div class="ft-preview-top">
+        <span class="ft-chip-accent">Baca Jurnal / E-Library</span>
+        <span class="ft-chip-soft">Posisi: Duduk Tegak</span>
+      </div>
+
+      <div class="ft-timer-box">
+        <div>
+          <div class="ft-timer-label">POMODORO FOKUS</div>
+          <div class="ft-timer-num">25:00</div>
+        </div>
+        <span class="ft-status-tag"><span class="ft-status-dot"></span> FOKUS 94%</span>
+      </div>
+
+      <div class="ft-mini-section">
+        <div class="ft-mini-title">
+          <span>Daftar Tugas Sesi Ini</span>
+          <span style="color:#ea580c;">1/2 selesai</span>
+        </div>
+        <div class="ft-mini-todo">
+          <div class="ft-todo-row">
+            <span class="ft-check done">&#10003;</span>
+            <span class="ft-done-text">Selesaikan baca Bab 2</span>
+          </div>
+          <div class="ft-todo-row">
+            <span class="ft-check"></span>
+            <span>Catat poin penting materi</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="ft-mini-bars">
+        <div>
+          <div class="ft-bar-row"><span>Baca Jurnal / E-Library</span><b>45 mnt (64%)</b></div>
+          <div class="ft-bar-track"><div class="ft-bar-fill" style="width:100%; background:#ea580c;"></div></div>
+        </div>
+        <div>
+          <div class="ft-bar-row"><span>Tugas Kuliah</span><b>25 mnt (36%)</b></div>
+          <div class="ft-bar-track"><div class="ft-bar-fill" style="width:56%; background:#15803d;"></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="fitur" class="ft-wrap">
+    <div class="ft-sec-head">
+      <h2>Dirancang untuk Kebiasaan Belajar Nyata</h2>
+      <p>Tidak berisik saat sekadar meleng sebentar, namun sigap mengingatkan ketika fokus mulai buyar, melamun, atau mata kelelahan.</p>
+    </div>
+
+    <div class="ft-grid-6">
+      <div class="ft-card">
+        <div class="ft-icon">01</div>
+        <h3>Pomodoro Fleksibel</h3>
+        <p>Atur menit fokus dan istirahat sesuai ritme belajar. Saat fase istirahat dimulai, deteksi dan alarm otomatis dijeda.</p>
+      </div>
+      <div class="ft-card">
+        <div class="ft-icon">02</div>
+        <h3>Kalibrasi Multi-Posisi</h3>
+        <p>Nyaman dipakai sambil duduk tegak, bersandar, tengkurap, maupun rebahan cukup lewat satu tombol kalibrasi postur awal.</p>
+      </div>
+      <div class="ft-card">
+        <div class="ft-icon">03</div>
+        <h3>Eskalasi Distraksi &amp; Ketiduran</h3>
+        <p>Distraksi 1 sampai 4 kali dalam 10 menit tetap senyap, lalu suara aktif di kali ke-5. Mata terpejam 7 detik memicu suara dan getaran HP.</p>
+      </div>
+      <div class="ft-card">
+        <div class="ft-icon">04</div>
+        <h3>Termenung Tanpa Suara</h3>
+        <p>Tatapan diam terpaku selama 3 menit memunculkan kedipan visual lembut tanpa bunyi hingga kepala atau tubuh kembali bergerak.</p>
+      </div>
+      <div class="ft-card">
+        <div class="ft-icon">05</div>
+        <h3>Tugas &amp; Rekap Harian YPT</h3>
+        <p>Catat 2 sampai 4 target kecil per sesi dan pantau total menit fokus harian per mata kuliah lewat grafik batang warna horizontal.</p>
+      </div>
+      <div class="ft-card">
+        <div class="ft-icon">06</div>
+        <h3>Mini Melayang &amp; Low-Light</h3>
+        <p>Jendela mini Picture-in-Picture agar timer dan deteksi tetap aktif saat membuka PDF/Word, lengkap dengan pencerah kamera dan ekspor CSV.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="panduan" class="ft-wrap ft-wrap-sm">
+    <div class="ft-sec-head">
+      <h2>Mulai dalam 3 Langkah Sederhana</h2>
+      <p>Langsung berjalan di browser laptop atau ponsel tanpa perlu memasang aplikasi tambahan.</p>
+    </div>
+
+    <div class="ft-steps">
+      <div class="ft-card">
+        <div class="ft-step-num">Langkah 1</div>
+        <h3>Pilih Aktivitas &amp; Tugas</h3>
+        <p>Tentukan mata kuliah, posisi membaca, serta target kecil sesi ini di tab <b>Sesi &amp; Tugas</b>, lalu tekan <b>Mulai Sesi</b>.</p>
+      </div>
+      <div class="ft-card">
+        <div class="ft-step-num">Langkah 2</div>
+        <h3>Kalibrasi 1 Detik</h3>
+        <p>Ambil posisi paling nyaman sambil menatap layar normal, lalu klik <b>Kalibrasi Posisi</b> agar acuan sudut kepala dan mata menyesuaikan.</p>
+      </div>
+      <div class="ft-card">
+        <div class="ft-step-num">Langkah 3</div>
+        <h3>Fokus &amp; Lihat Rekap</h3>
+        <p>Pakai <b>Mini Melayang</b> saat membaca PDF/Word atau <b>Fullscreen</b> saat fokus penuh. Setelah selesai, cek tab <b>Rekap Harian</b> atau unduh CSV.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="ft-wrap ft-wrap-sm">
+    <div class="ft-privacy">
+      <div>
+        <span class="ft-privacy-badge">100% Diproses Lokal di Perangkat</span>
+        <h3>Privasi Wajah Terjaga Sepenuhnya</h3>
+        <p>
+          Seluruh deteksi titik wajah dijalankan langsung di browser menggunakan MediaPipe. Tidak ada foto atau rekaman video yang disimpan maupun dikirim ke server mana pun.
+        </p>
+      </div>
+      <a class="ft-btn ft-btn-primary" href="/app">
+        Buka Aplikasi Sekarang
+      </a>
+    </div>
+  </section>
+
+  <footer class="ft-foot">
+    FocusTrack &bull; Proyek Analisis Citra dan Evaluasi Kenyamanan Membaca Digital &bull; Program Studi Ilmu Informasi dan Perpustakaan, FISIP Universitas Airlangga (2026)
+  </footer>
+</body>
+</html>
