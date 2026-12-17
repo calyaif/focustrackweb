@@ -921,12 +921,12 @@
             <div class="session-top-grid">
               <div>
                 <div class="sec-title">
-                  <h3>Aktivitas / Mata Kuliah</h3>
+                  <h3>Aktivitas / Kategori</h3>
                   <span class="sec-sub">Grafik &amp; CSV</span>
                 </div>
                 <div id="subjectChips" class="chip-wrap"></div>
                 <div class="inline-input">
-                  <input id="inputNewSubject" type="text" placeholder="Tambah mata kuliah baru..." maxlength="40" />
+                  <input id="inputNewSubject" type="text" placeholder="Tambah kategori baru..." maxlength="40" />
                   <button id="btnAddSubject" class="btn-soft btn-sm" type="button">Tambah</button>
                 </div>
               </div>
@@ -980,7 +980,7 @@
 
             <div>
               <div class="sec-title">
-                <h3>Distribusi per Mata Kuliah</h3>
+                <h3>Distribusi per Kategori</h3>
                 <button id="btnResetDaily" class="btn-ghost btn-sm" type="button">Reset</button>
               </div>
               <div id="dailyChartContainer" class="ypt-bars"></div>
@@ -1487,7 +1487,7 @@
         c.textAlign = "left";
       }
 
-      // 6. Bar Bawah: Persentase Fokus + Mata Kuliah & Info Distraksi/Suara
+      // 6. Bar Bawah: Persentase Fokus + Kategori & Info Distraksi/Suara
       const bottomLeftText = `Fokus ${st.pctFocus.toFixed(0)}% • ${truncateText(st.subjectName, 20)}`;
       c.font = "700 12px system-ui, -apple-system, sans-serif";
       const blW = Math.min(w - 140, c.measureText(bottomLeftText).width + 22);
@@ -2085,7 +2085,7 @@
     btnPip.addEventListener("click", openPip);
 
     // ==========================================
-    // 5. TAB, MATA KULIAH, POSISI, TO-DO & GRAFIK HARIAN
+    // 5. TAB, KATEGORI, POSISI, TO-DO & GRAFIK HARIAN
     // ==========================================
     const tabButtons = document.querySelectorAll(".tab-btn");
     const tabPanes = document.querySelectorAll(".tab-pane");
@@ -3292,7 +3292,7 @@
         const record = {
           waktu_mulai: sessionStartDate.toLocaleString("sv-SE"),
           waktu_selesai: end.toLocaleString("sv-SE"),
-          aktivitas_matkul: aktivitas,
+          aktivitas_kategori: aktivitas,
           posisi_uji: selectedPosition,
           riwayat_posisi: positionHistory.join(" > "),
           durasi_detik: totalTime.toFixed(1),
@@ -3311,7 +3311,7 @@
         btnDownloadCsv.disabled = false;
 
         summaryContent.innerHTML = `
-          <div class="summary-item"><span>Aktivitas &amp; Posisi</span><b>${record.aktivitas_matkul} (${record.posisi_uji})</b></div>
+          <div class="summary-item"><span>Aktivitas &amp; Posisi</span><b>${record.aktivitas_kategori} (${record.posisi_uji})</b></div>
           <div class="summary-item"><span>Durasi &amp; Pomodoro</span><b>${record.durasi_detik} dtk &bull; ${record.siklus_pomodoro} siklus</b></div>
           <div class="summary-item"><span>Fokus / Terdistraksi</span><b>${record.persen_fokus}% / ${record.persen_terdistraksi}% (${record.kejadian_distraksi}x)</b></div>
           <div class="summary-item"><span>Termenung / Ketiduran</span><b>${record.persen_termenung}% (${record.kejadian_termenung}x) / ${record.persen_ketiduran}% (${record.kejadian_ketiduran}x)</b></div>
