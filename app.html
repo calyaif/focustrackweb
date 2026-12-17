@@ -2213,13 +2213,13 @@
 
     function updatePosInfo(msg) {
       const names = Object.keys(poseProfiles);
-      posInfo.textContent = msg || (names.length < 2
-        ? "Tanpa rekaman, yang otomatis terdeteksi cuma Rebahan miring. Agar lebih akurat: mulai sesi, pilih posisi, tekan Rekam, ulangi untuk minimal 2 posisi."
-        : "Posisi terekam: " + names.join(", "));
+      posInfo.textContent = msg || (names.length === 0
+        ? "Keempat posisi langsung terdeteksi. Duduk tegak dulu 3 detik di awal sesi sebagai acuan. Kalau ada yang meleset, pilih posisinya lalu tekan Rekam."
+        : "Disesuaikan dengan rekamanmu: " + names.join(", ") + ". Posisi lain pakai deteksi bawaan.");
     }
 
     function resetMotionState() {
-      mot = { f: null, ref: null, refAt: 0, label: "Diam", labelUntil: 0, cand: null, candAt: 0, lastSeen: 0 };
+      mot = { base: null, bsum: null, bn: 0, bstart: 0, f: null, ref: null, refAt: 0, label: "Diam", labelUntil: 0, cand: null, candAt: 0, lastSeen: 0 };
       teach = null;
       positionHistory = [selectedPosition];
       btnTeachPos.disabled = false;
@@ -2240,19 +2240,29 @@
     }
 
     function classifyPosition(f) {
-      const names = Object.keys(poseProfiles);
-      if (names.length >= 2) {
-        let best = null, bestD = Infinity;
-        names.forEach(n => {
-          const p = poseProfiles[n];
-          const d = Math.hypot((f.roll - p.roll) / 25, (f.pitch - p.pitch) / 15, (f.ny - p.ny) / 0.15, (f.span - p.span) / 0.07);
-          if (d < bestD) { bestD = d; best = n; }
-        });
-        return bestD < 3.2 ? best : null;
+      const base = poseProfiles["Duduk Tegak"] || mot.base;
+      if (!base) return null;
+      const roll = Math.abs(f.roll);
+      if (!poseProfiles["Rebahan"]) {
+        if (roll > 48) return "Rebahan";
+        if (roll > 38) return null;
       }
-      if (Math.abs(f.roll) > 48) return "Rebahan";
-      if (Math.abs(f.roll) < 25 && selectedPosition === "Rebahan") return "Duduk Tegak";
-      return null;
+      // Bawaan dihitung relatif terhadap posisi duduk tegak; posisi yang direkam menimpa bawaan
+      const protos = {
+        "Duduk Tegak": base,
+        "Bersandar": { roll: base.roll, pitch: base.pitch - 14, ny: base.ny - 0.03, span: base.span * 0.75 },
+        "Tengkurap": { roll: base.roll, pitch: base.pitch + 16, ny: base.ny + 0.20, span: base.span * 1.25 },
+        ...poseProfiles
+      };
+      let best = null, bestD = Infinity, curD = Infinity;
+      for (const n in protos) {
+        const p = protos[n];
+        const d = Math.hypot((roll - Math.abs(p.roll)) / 25, (f.pitch - p.pitch) / 15, (f.ny - p.ny) / 0.15, (f.span - p.span) / (base.span * 0.22));
+        if (n === selectedPosition) curD = d;
+        if (d < bestD) { bestD = d; best = n; }
+      }
+      if (bestD > 3.5 || curD - bestD < 0.25) return null;
+      return best;
     }
 
     function updateMotion(lm, w, h, pose, now) {
@@ -2302,9 +2312,21 @@
           baseYaw = p.yaw; basePitch = p.pitch;
           teach = null;
           btnTeachPos.disabled = false;
+          setAutoPos(true);
           updatePosInfo();
         }
         return;
+      }
+
+      if (!mot.base && !poseProfiles["Duduk Tegak"]) {
+        // 3 detik pertama dianggap duduk tegak, jadi acuan
+        if (Math.abs(raw.roll) > 25) { mot.bsum = null; return; }
+        if (!mot.bsum) { mot.bsum = {}; mot.bn = 0; mot.bstart = now; }
+        for (const k in raw) mot.bsum[k] = (mot.bsum[k] || 0) + raw[k];
+        mot.bn += 1;
+        if (now - mot.bstart < 3000 || mot.bn < 8) return;
+        mot.base = {};
+        for (const k in mot.bsum) mot.base[k] = mot.bsum[k] / mot.bn;
       }
 
       if (!autoPos) return;
@@ -3213,6 +3235,7 @@
     btnCalibrate.addEventListener("click", () => {
       baseYaw = latestRawYaw;
       basePitch = latestRawPitch;
+      if (mot) { mot.base = null; mot.bsum = null; }
       if (latestEar > 0.16 && latestEar < 0.45) {
         const autoEar = Math.min(0.22, Math.max(0.14, Number((latestEar * 0.65).toFixed(2))));
         document.getElementById("inputEarThreshold").value = autoEar;
