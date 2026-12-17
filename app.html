@@ -63,18 +63,18 @@
       background: var(--bg);
       color: var(--ink);
       min-height: 100vh;
-      padding: 18px 16px 32px;
+      padding: 16px 14px 32px;
       transition: background 0.25s ease, color 0.25s ease;
     }
     body.lock-scroll { overflow: hidden; }
     a { text-decoration: none; }
 
     .app {
-      max-width: 1160px;
+      max-width: 1180px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
-      gap: 18px;
+      gap: 16px;
     }
 
     .topbar {
@@ -82,17 +82,17 @@
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 18px;
-      padding: 12px 18px;
+      padding: 11px 16px;
       box-shadow: var(--shadow);
     }
     .topbar-left {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       flex-wrap: wrap;
     }
     .nav-back {
@@ -127,9 +127,10 @@
       font-weight: 800;
       font-size: 0.95rem;
       box-shadow: 0 6px 14px rgba(234, 88, 12, 0.26);
+      flex-shrink: 0;
     }
-    .brand h1 { font-size: 1.05rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; }
-    .brand p { font-size: 0.74rem; color: var(--muted); }
+    .brand h1 { font-size: 1.04rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; }
+    .brand p { font-size: 0.73rem; color: var(--muted); }
 
     .topbar-right {
       display: flex;
@@ -141,7 +142,7 @@
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       font-weight: 600;
       padding: 6px 12px;
       border-radius: 999px;
@@ -160,21 +161,20 @@
     .model-pill.error { background: var(--red-soft); color: var(--red); border-color: transparent; }
     .model-pill.error .model-dot { background: var(--red); }
 
+    /* GRID RESPONSIF LAPTOP, TABLET & HP */
     .layout {
       display: grid;
-      grid-template-columns: 1.55fr 1fr;
-      gap: 18px;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 16px;
       align-items: start;
     }
-    @media (max-width: 940px) { .layout { grid-template-columns: 1fr; } }
-
-    .col { display: flex; flex-direction: column; gap: 16px; }
+    .col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 
     .card {
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
-      padding: 18px;
+      padding: 16px;
       box-shadow: var(--shadow);
     }
 
@@ -183,10 +183,10 @@
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
-      margin-bottom: 14px;
+      gap: 10px;
+      margin-bottom: 12px;
     }
-    .active-meta { display: flex; flex-direction: column; gap: 4px; }
+    .active-meta { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 210px; }
     .meta-chips { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .subject-badge {
       display: inline-flex;
@@ -194,13 +194,13 @@
       gap: 6px;
       padding: 4px 11px;
       border-radius: 999px;
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       font-weight: 700;
       color: #ffffff;
       background: var(--accent);
     }
     .pos-badge {
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       font-weight: 600;
       padding: 4px 10px;
       border-radius: 999px;
@@ -216,10 +216,10 @@
       background: var(--subpanel);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 8px 16px;
+      padding: 8px 14px;
     }
     .pomo-label {
-      font-size: 0.68rem;
+      font-size: 0.66rem;
       text-transform: uppercase;
       letter-spacing: 0.06em;
       font-weight: 700;
@@ -227,13 +227,13 @@
     }
     .pomo-time {
       font-family: "JetBrains Mono", ui-monospace, monospace;
-      font-size: 1.75rem;
+      font-size: 1.7rem;
       font-weight: 700;
       line-height: 1.1;
       color: var(--ink);
     }
     .pomo-cycle-tag {
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       color: var(--muted);
       font-weight: 600;
       text-align: right;
@@ -285,56 +285,56 @@
       align-items: center;
       justify-content: center;
       text-align: center;
-      padding: 24px;
+      padding: 20px;
       background: radial-gradient(circle at top, #2c2520 0%, #171412 100%);
       color: #f5f1eb;
       z-index: 4;
       gap: 8px;
     }
     .idle-icon {
-      width: 54px;
-      height: 54px;
-      border-radius: 18px;
+      width: 50px;
+      height: 50px;
+      border-radius: 16px;
       background: rgba(249, 115, 22, 0.16);
       color: #fb923c;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.5rem;
-      margin-bottom: 4px;
+      font-size: 1.4rem;
+      margin-bottom: 2px;
     }
-    .stage-idle h3 { font-size: 1.05rem; font-weight: 700; }
-    .stage-idle p { font-size: 0.82rem; color: #a89f94; max-width: 380px; line-height: 1.5; }
+    .stage-idle h3 { font-size: 1.02rem; font-weight: 700; }
+    .stage-idle p { font-size: 0.8rem; color: #a89f94; max-width: 360px; line-height: 1.5; }
 
     .cam-top-bar {
       position: absolute;
-      top: 12px;
-      left: 12px;
-      right: 12px;
+      top: 10px;
+      left: 10px;
+      right: 10px;
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      gap: 10px;
+      gap: 8px;
       z-index: 10;
       pointer-events: none;
     }
     .glass-pill {
-      background: rgba(24, 22, 20, 0.66);
+      background: rgba(24, 22, 20, 0.68);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
       border: 1px solid rgba(255, 255, 255, 0.14);
       color: #faf7f2;
       border-radius: 999px;
-      padding: 6px 13px;
-      font-size: 0.78rem;
+      padding: 5px 12px;
+      font-size: 0.76rem;
       font-weight: 700;
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
     }
     .status-dot {
-      width: 9px;
-      height: 9px;
+      width: 8px;
+      height: 8px;
       border-radius: 999px;
       background: #22c55e;
       box-shadow: 0 0 8px rgba(34, 197, 94, 0.8);
@@ -343,8 +343,8 @@
     .fs-clock-pill {
       display: none;
       font-family: "JetBrains Mono", monospace;
-      font-size: 1rem;
-      padding: 7px 15px;
+      font-size: 0.98rem;
+      padding: 6px 14px;
     }
     #stage:fullscreen .fs-clock-pill,
     #stage:-webkit-full-screen .fs-clock-pill,
@@ -354,17 +354,17 @@
 
     .sensor-card {
       position: absolute;
-      top: 52px;
-      left: 12px;
-      background: rgba(24, 22, 20, 0.62);
+      top: 46px;
+      left: 10px;
+      background: rgba(24, 22, 20, 0.64);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
       border: 1px solid rgba(255, 255, 255, 0.12);
       color: #f5f1eb;
-      border-radius: 14px;
-      padding: 9px 12px;
-      font-size: 0.73rem;
-      line-height: 1.55;
+      border-radius: 13px;
+      padding: 8px 11px;
+      font-size: 0.71rem;
+      line-height: 1.52;
       z-index: 10;
       transition: opacity 0.2s ease, transform 0.2s ease;
     }
@@ -374,22 +374,25 @@
 
     .cam-dock {
       position: absolute;
-      bottom: 12px;
-      right: 12px;
+      bottom: 10px;
+      right: 10px;
+      left: 10px;
       display: flex;
       gap: 6px;
       flex-wrap: wrap;
       justify-content: flex-end;
       z-index: 12;
+      pointer-events: none;
     }
     .dock-btn {
-      background: rgba(24, 22, 20, 0.74);
+      pointer-events: auto;
+      background: rgba(24, 22, 20, 0.76);
       backdrop-filter: blur(8px);
       color: #faf7f2;
       border: 1px solid rgba(255, 255, 255, 0.16);
       border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 0.74rem;
+      padding: 6px 11px;
+      font-size: 0.73rem;
       font-weight: 600;
       cursor: pointer;
       transition: background 0.15s;
@@ -400,22 +403,16 @@
     .alert-banner {
       position: absolute;
       bottom: 50px;
-      left: 12px;
-      right: 12px;
-      padding: 9px 14px;
+      left: 10px;
+      right: 10px;
+      padding: 8px 13px;
       border-radius: 12px;
       font-weight: 700;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       color: #ffffff;
       display: none;
       z-index: 11;
       backdrop-filter: blur(8px);
-    }
-
-    @media (max-width: 640px) {
-      #stage { aspect-ratio: 3 / 4; }
-      .alert-banner { bottom: 56px; font-size: 0.76rem; }
-      .pomo-time { font-size: 1.4rem; }
     }
 
     .zoning-overlay {
@@ -434,15 +431,15 @@
       backdrop-filter: blur(8px);
       border: 1.5px solid #67e8f9;
       color: #ecfeff;
-      padding: 18px 24px;
-      border-radius: 18px;
+      padding: 16px 20px;
+      border-radius: 16px;
       text-align: center;
-      max-width: 84%;
+      max-width: 86%;
       box-shadow: 0 0 36px rgba(6, 182, 212, 0.45);
       animation: cardPulse 1.2s ease-in-out infinite;
     }
-    .zoning-card h3 { font-size: 1rem; margin-bottom: 4px; color: #67e8f9; }
-    .zoning-card p { font-size: 0.82rem; line-height: 1.45; }
+    .zoning-card h3 { font-size: 0.98rem; margin-bottom: 4px; color: #67e8f9; }
+    .zoning-card p { font-size: 0.8rem; line-height: 1.45; }
 
     @keyframes zoningBlink {
       0%, 100% { box-shadow: inset 0 0 24px rgba(6, 182, 212, 0.25); border-color: rgba(34, 211, 238, 0.35); }
@@ -456,7 +453,7 @@
     .break-overlay {
       position: absolute;
       inset: 0;
-      background: rgba(20, 83, 45, 0.82);
+      background: rgba(20, 83, 45, 0.84);
       color: #ecfdf5;
       backdrop-filter: blur(6px);
       display: none;
@@ -464,22 +461,22 @@
       align-items: center;
       justify-content: center;
       text-align: center;
-      padding: 24px;
+      padding: 20px;
     }
 
     .action-bar {
       display: flex;
       flex-wrap: wrap;
-      gap: 9px;
-      margin-top: 14px;
+      gap: 8px;
+      margin-top: 12px;
       align-items: center;
     }
     button {
       border: none;
       border-radius: 12px;
-      padding: 10px 16px;
+      padding: 10px 15px;
       font-weight: 700;
-      font-size: 0.84rem;
+      font-size: 0.83rem;
       cursor: pointer;
       transition: transform 0.12s ease, background 0.15s ease, opacity 0.15s ease;
     }
@@ -517,25 +514,24 @@
     .metrics-bar {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
-      margin-top: 14px;
+      gap: 8px;
+      margin-top: 12px;
     }
-    @media (max-width: 600px) { .metrics-bar { grid-template-columns: repeat(2, 1fr); } }
     .metric-chip {
       background: var(--subpanel);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 10px 12px;
+      border-radius: 13px;
+      padding: 9px 11px;
       display: flex;
       flex-direction: column;
       gap: 2px;
     }
-    .metric-chip .m-lbl { font-size: 0.72rem; color: var(--muted); font-weight: 600; }
-    .metric-chip .m-val { font-size: 1.1rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .metric-chip .m-lbl { font-size: 0.71rem; color: var(--muted); font-weight: 600; }
+    .metric-chip .m-val { font-size: 1.05rem; font-weight: 800; font-variant-numeric: tabular-nums; }
 
     .escalation-strip {
       margin-top: 10px;
-      font-size: 0.77rem;
+      font-size: 0.75rem;
       color: var(--muted);
       background: var(--subpanel);
       border-radius: 10px;
@@ -555,14 +551,14 @@
       padding: 5px;
       border-radius: 14px;
       border: 1px solid var(--border);
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
     .tab-btn {
       background: transparent;
       color: var(--muted);
-      padding: 8px 10px;
+      padding: 8px 8px;
       border-radius: 10px;
-      font-size: 0.79rem;
+      font-size: 0.78rem;
       font-weight: 700;
       box-shadow: none;
     }
@@ -571,17 +567,24 @@
       color: var(--accent);
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
     }
-    .tab-pane { display: none; flex-direction: column; gap: 16px; }
+    .tab-pane { display: none; flex-direction: column; gap: 14px; }
     .tab-pane.active { display: flex; }
+
+    .session-top-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
 
     .sec-title {
       display: flex;
       justify-content: space-between;
       align-items: center;
       margin-bottom: 8px;
+      gap: 8px;
     }
-    .sec-title h3 { font-size: 0.88rem; font-weight: 700; color: var(--ink); }
-    .sec-sub { font-size: 0.74rem; color: var(--muted); font-weight: 600; }
+    .sec-title h3 { font-size: 0.87rem; font-weight: 700; color: var(--ink); }
+    .sec-sub { font-size: 0.73rem; color: var(--muted); font-weight: 600; }
 
     .chip-wrap { display: flex; flex-wrap: wrap; gap: 7px; }
     .choice-chip {
@@ -632,12 +635,12 @@
       font-size: 0.82rem;
     }
     .todo-left { display: flex; align-items: center; gap: 9px; flex: 1; cursor: pointer; }
-    .todo-left input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; }
+    .todo-left input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--accent); cursor: pointer; }
     .todo-item.done .todo-text { text-decoration: line-through; color: var(--muted); }
     .todo-del {
       background: transparent;
       color: var(--muted);
-      padding: 3px 8px;
+      padding: 4px 8px;
       font-size: 0.74rem;
       border-radius: 8px;
     }
@@ -655,7 +658,7 @@
     }
     .daily-big {
       font-family: "JetBrains Mono", monospace;
-      font-size: 1.35rem;
+      font-size: 1.3rem;
       font-weight: 700;
       color: var(--accent);
     }
@@ -677,7 +680,7 @@
     .field { display: flex; flex-direction: column; gap: 4px; }
     .field label { font-size: 0.74rem; color: var(--muted); font-weight: 600; }
 
-    .note { font-size: 0.76rem; color: var(--muted); line-height: 1.5; }
+    .note { font-size: 0.75rem; color: var(--muted); line-height: 1.5; }
     .divider { height: 1px; background: var(--border); margin: 2px 0; }
 
     #summaryCard {
@@ -690,7 +693,7 @@
       grid-template-columns: repeat(2, 1fr);
       gap: 8px;
       margin-top: 10px;
-      font-size: 0.81rem;
+      font-size: 0.8rem;
     }
     .summary-item {
       background: var(--panel);
@@ -698,13 +701,62 @@
       border-radius: 10px;
       padding: 8px 10px;
     }
-    .summary-item span { display: block; font-size: 0.7rem; color: var(--muted); }
-    .summary-item b { font-size: 0.88rem; }
+    .summary-item span { display: block; font-size: 0.69rem; color: var(--muted); }
+    .summary-item b { font-size: 0.86rem; }
 
-    .hidden-canvas {
-      display: none;
+    /* PENYESUAIAN TABLET LANDSCAPE (901px - 1120px) */
+    @media (max-width: 1120px) and (min-width: 901px) {
+      .layout { grid-template-columns: 1.32fr 1fr; gap: 14px; }
+      .pomo-time { font-size: 1.5rem; }
+      .card { padding: 14px; }
     }
-    /* Video bantu PiP tetap di dalam viewport (2x2 px) agar didukung Android Chrome & Safari iOS */
+
+    /* PENYESUAIAN TABLET PORTRAIT (681px - 900px) */
+    @media (max-width: 900px) and (min-width: 681px) {
+      .layout { grid-template-columns: 1fr; }
+      #stage { aspect-ratio: 16 / 9; max-height: 52vh; }
+      .session-top-grid {
+        display: grid;
+        grid-template-columns: 1.2fr 1fr;
+        gap: 16px;
+        align-items: start;
+      }
+      .session-divider-top { display: none; }
+    }
+
+    /* PENYESUAIAN HP & TABLET SPLIT-SCREEN (<= 680px) */
+    @media (max-width: 680px) {
+      body { padding: 10px 10px 24px; }
+      .layout { grid-template-columns: 1fr; gap: 12px; }
+      .card { padding: 13px; border-radius: 18px; }
+      .topbar { padding: 10px 12px; border-radius: 15px; }
+      .brand p { display: none; }
+      #stage { aspect-ratio: 4 / 3; }
+      .pomo-time { font-size: 1.35rem; }
+      .metrics-bar { grid-template-columns: repeat(2, 1fr); }
+      .alert-banner { bottom: 54px; font-size: 0.75rem; }
+      .action-bar button { flex: 1 1 calc(50% - 6px); text-align: center; }
+      #btnDownloadCsv { margin-left: 0 !important; flex-basis: 100%; }
+      .summary-grid { grid-template-columns: 1fr; }
+    }
+
+    /* TARGET SENTUH NYAMAN UNTUK LAYAR SENTUH (HP & TABLET) */
+    @media (pointer: coarse) {
+      button, .nav-back, .choice-chip { min-height: 40px; }
+      .dock-btn { min-height: 34px; padding: 6px 12px; }
+      .btn-sm { min-height: 36px; }
+    }
+
+    /* KANVAS & VIDEO BANTU PIP (TIDAK PAKAI display:none AGAR WEBKIT/iOS MERENDER FRAME) */
+    .pip-offscreen-canvas {
+      position: fixed;
+      top: 0;
+      left: -9999px;
+      width: 480px;
+      height: 270px;
+      opacity: 0.001;
+      pointer-events: none;
+    }
     .pip-helper-video {
       position: fixed;
       bottom: 0;
@@ -713,7 +765,7 @@
       height: 2px;
       opacity: 0.01;
       pointer-events: none;
-      z-index: -1;
+      z-index: 1;
     }
   </style>
 </head>
@@ -750,7 +802,7 @@
                 <span id="hudSubject" class="subject-badge">Baca Jurnal / E-Library</span>
                 <span id="hudPosition" class="pos-badge">Posisi: Duduk Tegak</span>
               </div>
-              <span class="note" style="margin-top:2px;">Mau baca PDF/Word? Klik <b>Mini Melayang (P)</b> agar timer dan deteksi tetap aktif. Di HP, layar dijaga tetap menyala otomatis.</span>
+              <span class="note" style="margin-top:2px;">Mau baca PDF/Word? Klik <b>Mini Melayang (P)</b>. Di tablet Android/iPad, cocok juga dipakai dengan mode <b>Split Screen</b>.</span>
             </div>
 
             <div class="pomo-strip">
@@ -799,15 +851,15 @@
 
             <div id="breakOverlay" class="break-overlay">
               <div>
-                <h2 style="font-size:1.35rem; margin-bottom:6px; color:#86efac;">Waktu Istirahat Pomodoro</h2>
-                <p style="font-size:0.9rem; max-width:360px;">Pelacakan fokus dan alarm dijeda sementara. Lepaskan pandangan dari layar sejenak.</p>
+                <h2 style="font-size:1.3rem; margin-bottom:6px; color:#86efac;">Waktu Istirahat Pomodoro</h2>
+                <p style="font-size:0.88rem; max-width:360px;">Pelacakan fokus dan alarm dijeda sementara. Lepaskan pandangan dari layar sejenak.</p>
               </div>
             </div>
 
             <div id="alertBanner" class="alert-banner"></div>
 
             <div class="cam-dock">
-              <button id="btnPip" class="dock-btn" type="button" disabled title="Buka jendela mini melayang di atas Word/PDF (Pintasan: P)">Mini Melayang</button>
+              <button id="btnPip" class="dock-btn" type="button" disabled title="Buka jendela mini melayang (Pintasan: P)">Mini Melayang</button>
               <button id="btnToggleHud" class="dock-btn" type="button">Sensor: ON</button>
               <button id="btnMute" class="dock-btn" type="button">Suara: ON</button>
               <button id="btnFullscreen" class="dock-btn" type="button">Fullscreen</button>
@@ -865,30 +917,32 @@
           </div>
 
           <div id="tabSession" class="tab-pane active">
-            <div>
-              <div class="sec-title">
-                <h3>Aktivitas / Mata Kuliah</h3>
-                <span class="sec-sub">Tercatat di grafik &amp; CSV</span>
+            <div class="session-top-grid">
+              <div>
+                <div class="sec-title">
+                  <h3>Aktivitas / Mata Kuliah</h3>
+                  <span class="sec-sub">Grafik &amp; CSV</span>
+                </div>
+                <div id="subjectChips" class="chip-wrap"></div>
+                <div class="inline-input">
+                  <input id="inputNewSubject" type="text" placeholder="Tambah mata kuliah baru..." maxlength="40" />
+                  <button id="btnAddSubject" class="btn-soft btn-sm" type="button">Tambah</button>
+                </div>
               </div>
-              <div id="subjectChips" class="chip-wrap"></div>
-              <div class="inline-input">
-                <input id="inputNewSubject" type="text" placeholder="Tambah mata kuliah baru..." maxlength="40" />
-                <button id="btnAddSubject" class="btn-soft btn-sm" type="button">Tambah</button>
-              </div>
-            </div>
 
-            <div class="divider"></div>
+              <div class="divider session-divider-top"></div>
 
-            <div>
-              <div class="sec-title">
-                <h3>Posisi Membaca</h3>
-                <span class="sec-sub">Multi-posisi</span>
-              </div>
-              <div id="positionChips" class="chip-wrap">
-                <button type="button" class="choice-chip active" data-pos="Duduk Tegak">Duduk Tegak</button>
-                <button type="button" class="choice-chip" data-pos="Bersandar">Bersandar</button>
-                <button type="button" class="choice-chip" data-pos="Tengkurap">Tengkurap</button>
-                <button type="button" class="choice-chip" data-pos="Rebahan">Rebahan</button>
+              <div>
+                <div class="sec-title">
+                  <h3>Posisi Membaca</h3>
+                  <span class="sec-sub">Multi-posisi</span>
+                </div>
+                <div id="positionChips" class="chip-wrap">
+                  <button type="button" class="choice-chip active" data-pos="Duduk Tegak">Duduk Tegak</button>
+                  <button type="button" class="choice-chip" data-pos="Bersandar">Bersandar</button>
+                  <button type="button" class="choice-chip" data-pos="Tengkurap">Tengkurap</button>
+                  <button type="button" class="choice-chip" data-pos="Rebahan">Rebahan</button>
+                </div>
               </div>
             </div>
 
@@ -979,7 +1033,7 @@
             </div>
 
             <p class="note">
-              Pintasan keyboard: <b>P</b> (Mini Melayang), <b>F</b> (Fullscreen), <b>M</b> (Mute). Di HP Android/tablet, gunakan juga mode <b>Split Screen</b> saat membaca PDF agar kamera selalu aktif.
+              Pintasan keyboard: <b>P</b> (Mini Melayang), <b>F</b> (Fullscreen), <b>M</b> (Mute). Pada iPhone/iPad, sistem iOS dapat menjeda kamera sementara saat berpindah ke aplikasi lain, namun timer Pomodoro tetap aktif di jendela mini.
             </p>
           </div>
         </div>
@@ -987,9 +1041,9 @@
     </div>
   </div>
 
-  <!-- Elemen bantu deteksi & Video PiP untuk Laptop/Android/iOS -->
-  <canvas id="detectCanvas" class="hidden-canvas" width="640" height="480"></canvas>
-  <canvas id="pipFallbackCanvas" class="hidden-canvas" width="480" height="300"></canvas>
+  <!-- Elemen bantu deteksi & Video PiP (tanpa display:none agar WebKit iOS & Android lancar) -->
+  <canvas id="detectCanvas" class="pip-offscreen-canvas" width="640" height="480"></canvas>
+  <canvas id="pipFallbackCanvas" class="pip-offscreen-canvas" width="480" height="270"></canvas>
   <video id="pipFallbackVideo" class="pip-helper-video" autoplay playsinline muted></video>
 
   <script>
@@ -1062,6 +1116,9 @@
     const inputBrightness = document.getElementById("inputBrightness");
     const brightnessVal = document.getElementById("brightnessVal");
 
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
     const RIGHT_EYE_IDX = [33, 160, 158, 133, 153, 144];
     const LEFT_EYE_IDX = [362, 385, 387, 263, 373, 380];
 
@@ -1079,10 +1136,13 @@
     let faceLandmarker = null;
     let audioCtx = null;
     let stream = null;
+    let pipCanvasStream = null;
     let animId = null;
     let bgWorker = null;
     let wakeLock = null;
     let lastFrameProcessMs = 0;
+    let lastWarmDrawMs = 0;
+    let lastPlayRetryMs = 0;
 
     let pipWin = null;
     let pipVideoEl = null;
@@ -1139,19 +1199,21 @@
       clockStr: "25:00",
       phase: "FOCUS",
       pctFocus: 100,
-      warningText: ""
+      warningText: "",
+      distCount: 0,
+      distTrigger: 5,
+      subjectName: "Baca Jurnal / E-Library",
+      cameraPaused: false
     };
 
     // ==========================================
-    // 1. SCREEN WAKE LOCK & AUTO-RESUME KAMERA (KHUSUS HP/TABLET)
+    // 1. SCREEN WAKE LOCK & AUTO-RESUME KAMERA (HP & TABLET)
     // ==========================================
     async function requestWakeLock() {
       if (!("wakeLock" in navigator)) return;
       try {
         wakeLock = await navigator.wakeLock.request("screen");
-        wakeLock.addEventListener("release", () => {
-          wakeLock = null;
-        });
+        wakeLock.addEventListener("release", () => { wakeLock = null; });
       } catch (e) {}
     }
 
@@ -1167,6 +1229,9 @@
         requestWakeLock();
         if (video.paused && stream) {
           video.play().catch(() => {});
+        }
+        if (pipFallbackVideo.srcObject && pipFallbackVideo.paused) {
+          pipFallbackVideo.play().catch(() => {});
         }
         if (audioCtx && audioCtx.state === "suspended") {
           audioCtx.resume().catch(() => {});
@@ -1185,7 +1250,7 @@
           self.onmessage = function(e) {
             if (e.data === "start") {
               if (timer) clearInterval(timer);
-              timer = setInterval(function() { self.postMessage("tick"); }, 100);
+              timer = setInterval(function() { self.postMessage("tick"); }, 95);
             } else if (e.data === "stop") {
               if (timer) clearInterval(timer);
               timer = null;
@@ -1197,7 +1262,7 @@
         bgWorker = new Worker(workerUrl);
         bgWorker.onmessage = () => {
           if (!running) return;
-          if (performance.now() - lastFrameProcessMs >= 110) {
+          if (performance.now() - lastFrameProcessMs >= 100) {
             processFrame();
           }
         };
@@ -1216,7 +1281,256 @@
     }
 
     // ==========================================
-    // 3. MODE MINI MELAYANG (LAPTOP DOCUMENT PIP + ANDROID VIDEO PIP + IOS WEBKIT PIP)
+    // 3. HELPER GAMBAR KANVAS PIP (PROPORSIONAL & SERAGAM DENGAN LAPTOP)
+    // ==========================================
+    function drawRoundRect(c, x, y, w, h, r) {
+      const radius = Math.min(r, w / 2, h / 2);
+      c.beginPath();
+      c.moveTo(x + radius, y);
+      c.arcTo(x + w, y, x + w, y + h, radius);
+      c.arcTo(x + w, y + h, x, y + h, radius);
+      c.arcTo(x, y + h, x, y, radius);
+      c.arcTo(x, y, x + w, y, radius);
+      c.closePath();
+    }
+
+    function isCameraStreamLive(vid) {
+      if (!vid || vid.readyState < 2 || !vid.videoWidth || !vid.videoHeight) return false;
+      const s = vid.srcObject;
+      if (!s || typeof s.getVideoTracks !== "function") return false;
+      const tracks = s.getVideoTracks();
+      if (!tracks.length) return false;
+      const t = tracks[0];
+      return t.readyState === "live" && !t.muted && t.enabled;
+    }
+
+    function drawVideoCover(targetCtx, vid, dw, dh) {
+      const vw = vid.videoWidth;
+      const vh = vid.videoHeight;
+      if (!vw || !vh) return false;
+
+      const srcRatio = vw / vh;
+      const dstRatio = dw / dh;
+      let sx = 0, sy = 0, sw = vw, sh = vh;
+
+      if (srcRatio > dstRatio) {
+        sw = vh * dstRatio;
+        sx = (vw - sw) / 2;
+      } else {
+        sh = vw / dstRatio;
+        sy = (vh - sh) / 2;
+      }
+
+      targetCtx.save();
+      targetCtx.translate(dw, 0);
+      targetCtx.scale(-1, 1);
+      if (!isIOS && "filter" in targetCtx) {
+        const bVal = Number(inputBrightness.value) || 1.45;
+        targetCtx.filter = `brightness(${bVal}) contrast(1.06)`;
+      }
+      targetCtx.drawImage(vid, sx, sy, sw, sh, 0, 0, dw, dh);
+      targetCtx.filter = "none";
+      targetCtx.restore();
+      return true;
+    }
+
+    function truncateText(text, maxLen) {
+      if (!text) return "";
+      return text.length > maxLen ? text.slice(0, maxLen - 1) + "…" : text;
+    }
+
+    function drawFallbackPipFrame() {
+      const w = pipFallbackCanvas.width;
+      const h = pipFallbackCanvas.height;
+      const c = pipFallbackCtx;
+      const st = lastUiState;
+
+      c.clearRect(0, 0, w, h);
+
+      // 1. Latar Kamera (Cover-Crop Proporsional) atau Kartu Hangat jika OS Menjeda Kamera
+      const camOk = !st.cameraPaused && isCameraStreamLive(video);
+      if (camOk) {
+        drawVideoCover(c, video, w, h);
+
+        const topGrad = c.createLinearGradient(0, 0, 0, 82);
+        topGrad.addColorStop(0, "rgba(18, 16, 14, 0.78)");
+        topGrad.addColorStop(1, "rgba(18, 16, 14, 0)");
+        c.fillStyle = topGrad;
+        c.fillRect(0, 0, w, 82);
+
+        const botGrad = c.createLinearGradient(0, h - 88, 0, h);
+        botGrad.addColorStop(0, "rgba(18, 16, 14, 0)");
+        botGrad.addColorStop(1, "rgba(18, 16, 14, 0.84)");
+        c.fillStyle = botGrad;
+        c.fillRect(0, h - 88, w, 88);
+      } else {
+        const bgGrad = c.createLinearGradient(0, 0, w, h);
+        bgGrad.addColorStop(0, "#2c2520");
+        bgGrad.addColorStop(1, "#171412");
+        c.fillStyle = bgGrad;
+        c.fillRect(0, 0, w, h);
+
+        c.fillStyle = "rgba(249, 115, 22, 0.16)";
+        drawRoundRect(c, w / 2 - 172, h / 2 - 34, 344, 68, 14);
+        c.fill();
+        c.strokeStyle = "rgba(251, 146, 60, 0.55)";
+        c.lineWidth = 1.5;
+        c.stroke();
+
+        c.textAlign = "center";
+        c.fillStyle = "#fdba74";
+        c.font = "700 14px system-ui, -apple-system, sans-serif";
+        c.fillText("Kamera dijeda sistem di latar belakang", w / 2, h / 2 - 6);
+        c.fillStyle = "#e7e5e4";
+        c.font = "500 12px system-ui, -apple-system, sans-serif";
+        c.fillText("Timer Pomodoro tetap berjalan aktif", w / 2, h / 2 + 16);
+        c.textAlign = "left";
+      }
+
+      // 2. Warna Status & Overlay Khusus (Istirahat / Termenung)
+      let statusColor = "#22c55e";
+      if (st.cameraPaused) statusColor = "#f59e0b";
+      else if (st.status === "TERDISTRAKSI") statusColor = "#f97316";
+      else if (st.status === "KETIDURAN") statusColor = "#ef4444";
+      else if (st.status === "TERMENUNG") statusColor = "#22d3ee";
+
+      if (st.phase === "BREAK") {
+        statusColor = "#4ade80";
+        c.fillStyle = "rgba(20, 83, 45, 0.86)";
+        c.fillRect(0, 0, w, h);
+
+        c.textAlign = "center";
+        c.fillStyle = "#86efac";
+        c.font = "800 18px system-ui, -apple-system, sans-serif";
+        c.fillText("WAKTU ISTIRAHAT", w / 2, h / 2 - 4);
+        c.fillStyle = "#ecfdf5";
+        c.font = "500 13px system-ui, -apple-system, sans-serif";
+        c.fillText("Lepaskan pandangan dari layar sejenak", w / 2, h / 2 + 20);
+        c.textAlign = "left";
+      } else if (st.status === "TERMENUNG" && !st.cameraPaused) {
+        const pulse = (Math.sin(performance.now() / 220) + 1) / 2;
+        c.fillStyle = `rgba(6, 182, 212, ${0.14 + pulse * 0.28})`;
+        c.fillRect(0, 0, w, h);
+
+        drawRoundRect(c, 58, h / 2 - 36, w - 116, 72, 16);
+        c.fillStyle = "rgba(8, 47, 73, 0.92)";
+        c.fill();
+        c.strokeStyle = "#67e8f9";
+        c.lineWidth = 2;
+        c.stroke();
+
+        c.textAlign = "center";
+        c.fillStyle = "#67e8f9";
+        c.font = "800 15px system-ui, -apple-system, sans-serif";
+        c.fillText("TERMENUNG (TANPA SUARA)", w / 2, h / 2 - 6);
+        c.fillStyle = "#ecfeff";
+        c.font = "500 12.5px system-ui, -apple-system, sans-serif";
+        c.fillText("Gerakkan kepala atau tubuh untuk menutup", w / 2, h / 2 + 16);
+        c.textAlign = "left";
+      }
+
+      // 3. Top-Left: Kapsul Status Bulat + Titik Warna (Identik dengan Laptop)
+      const labelText = st.phase === "BREAK" ? "ISTIRAHAT" : (st.cameraPaused ? "TIMER AKTIF" : st.status);
+      c.font = "700 13px system-ui, -apple-system, sans-serif";
+      const pillW = Math.max(106, c.measureText(labelText).width + 42);
+      drawRoundRect(c, 14, 14, pillW, 30, 15);
+      c.fillStyle = "rgba(24, 22, 20, 0.82)";
+      c.fill();
+      c.strokeStyle = "rgba(255, 255, 255, 0.18)";
+      c.lineWidth = 1;
+      c.stroke();
+
+      c.beginPath();
+      c.arc(29, 29, 5, 0, Math.PI * 2);
+      c.fillStyle = statusColor;
+      c.fill();
+
+      c.fillStyle = "#faf7f2";
+      c.fillText(labelText, 41, 34);
+
+      // 4. Top-Right: Kapsul Jam Pomodoro Monospace
+      drawRoundRect(c, w - 108, 12, 94, 34, 12);
+      c.fillStyle = "rgba(24, 22, 20, 0.86)";
+      c.fill();
+      c.strokeStyle = "rgba(255, 255, 255, 0.18)";
+      c.lineWidth = 1;
+      c.stroke();
+
+      c.textAlign = "center";
+      c.fillStyle = "#fdba74";
+      c.font = "700 20px ui-monospace, SFMono-Regular, monospace";
+      c.fillText(st.clockStr, w - 61, 36);
+      c.textAlign = "left";
+
+      // 5. Banner Peringatan Oranye/Merah di Atas Bar Bawah (Saat Distraksi / Ketiduran)
+      if (st.phase !== "BREAK" && !st.cameraPaused && (st.status === "TERDISTRAKSI" || st.status === "KETIDURAN")) {
+        const alertMsg = st.status === "KETIDURAN"
+          ? "KETIDURAN! Segera bangun dan buka mata"
+          : truncateText(st.warningText || "Terdistraksi, kembali fokus ke layar", 46);
+        drawRoundRect(c, 14, h - 78, w - 28, 28, 10);
+        c.fillStyle = st.status === "KETIDURAN" ? "rgba(220, 38, 38, 0.92)" : "rgba(234, 88, 12, 0.92)";
+        c.fill();
+
+        c.textAlign = "center";
+        c.fillStyle = "#ffffff";
+        c.font = "700 12.5px system-ui, -apple-system, sans-serif";
+        c.fillText(alertMsg, w / 2, h - 60);
+        c.textAlign = "left";
+      }
+
+      // 6. Bar Bawah: Persentase Fokus + Mata Kuliah & Info Distraksi/Suara
+      const bottomLeftText = `Fokus ${st.pctFocus.toFixed(0)}% • ${truncateText(st.subjectName, 20)}`;
+      c.font = "700 12px system-ui, -apple-system, sans-serif";
+      const blW = Math.min(w - 140, c.measureText(bottomLeftText).width + 22);
+      drawRoundRect(c, 14, h - 40, blW, 26, 13);
+      c.fillStyle = "rgba(24, 22, 20, 0.78)";
+      c.fill();
+      c.fillStyle = "#f5f1eb";
+      c.fillText(bottomLeftText, 25, h - 23);
+
+      const bottomRightText = muted ? "MUTE" : `Dist ${st.distCount}/${st.distTrigger}`;
+      const brW = c.measureText(bottomRightText).width + 22;
+      drawRoundRect(c, w - brW - 14, h - 40, brW, 26, 13);
+      c.fillStyle = muted ? "rgba(220, 38, 38, 0.82)" : "rgba(24, 22, 20, 0.78)";
+      c.fill();
+      c.fillStyle = "#faf7f2";
+      c.fillText(bottomRightText, w - brW - 3, h - 23);
+
+      // 7. Bingkai Warna Status di Tepi Luar
+      c.strokeStyle = statusColor;
+      c.lineWidth = 10;
+      c.strokeRect(5, 5, w - 10, h - 10);
+
+      if (pipCanvasStream) {
+        const vt = pipCanvasStream.getVideoTracks()[0];
+        if (vt && typeof vt.requestFrame === "function") {
+          try { vt.requestFrame(); } catch (e) {}
+        }
+      }
+    }
+
+    function initWarmPipStream() {
+      stopWarmPipStream();
+      drawFallbackPipFrame();
+      if (typeof pipFallbackCanvas.captureStream === "function") {
+        try {
+          pipCanvasStream = pipFallbackCanvas.captureStream(15);
+          pipFallbackVideo.srcObject = pipCanvasStream;
+          pipFallbackVideo.play().catch(() => {});
+        } catch (e) {}
+      }
+    }
+
+    function stopWarmPipStream() {
+      if (pipCanvasStream) {
+        pipCanvasStream.getTracks().forEach(t => t.stop());
+        pipCanvasStream = null;
+      }
+      pipFallbackVideo.srcObject = null;
+    }
+
+    // ==========================================
+    // 4. MODE MINI MELAYANG (LAPTOP DOCUMENT PIP + ANDROID/IOS/TABLET VIDEO PIP)
     // ==========================================
     function isPipOpen() {
       return Boolean(
@@ -1256,14 +1570,6 @@
       syncPipButtonState();
     }
 
-    async function prepareFallbackPipVideo() {
-      drawFallbackPipFrame();
-      if (!pipFallbackVideo.srcObject && typeof pipFallbackCanvas.captureStream === "function") {
-        pipFallbackVideo.srcObject = pipFallbackCanvas.captureStream(15);
-      }
-      await pipFallbackVideo.play();
-    }
-
     async function openPip() {
       if (!running || !stream) return;
       if (isPipOpen()) {
@@ -1275,8 +1581,8 @@
       if ("documentPictureInPicture" in window) {
         try {
           const pw = await window.documentPictureInPicture.requestWindow({
-            width: 320,
-            height: 224
+            width: 340,
+            height: 214
           });
           pipWin = pw;
 
@@ -1289,7 +1595,7 @@
                 position: relative;
                 width: 100%;
                 height: 100%;
-                border: 4px solid #22c55e;
+                border: 5px solid #22c55e;
                 overflow: hidden;
                 transition: border-color 0.2s ease;
               }
@@ -1308,7 +1614,7 @@
               .pip-shade {
                 position: absolute;
                 inset: 0;
-                background: linear-gradient(to bottom, rgba(15,14,13,0.68) 0%, rgba(15,14,13,0.08) 46%, rgba(15,14,13,0.78) 100%);
+                background: linear-gradient(to bottom, rgba(18,16,14,0.74) 0%, rgba(18,16,14,0.06) 44%, rgba(18,16,14,0.82) 100%);
                 pointer-events: none;
               }
               .pip-top {
@@ -1323,8 +1629,8 @@
                 z-index: 5;
               }
               .pip-pill {
-                background: rgba(24, 22, 20, 0.78);
-                border: 1px solid rgba(255,255,255,0.16);
+                background: rgba(24, 22, 20, 0.82);
+                border: 1px solid rgba(255,255,255,0.18);
                 border-radius: 999px;
                 padding: 4px 10px;
                 font-size: 11px;
@@ -1335,10 +1641,10 @@
               }
               .pip-dot { width: 8px; height: 8px; border-radius: 999px; background: #22c55e; }
               .pip-clock {
-                background: rgba(24, 22, 20, 0.84);
-                border: 1px solid rgba(255,255,255,0.16);
+                background: rgba(24, 22, 20, 0.86);
+                border: 1px solid rgba(255,255,255,0.18);
                 border-radius: 10px;
-                padding: 3px 9px;
+                padding: 3px 10px;
                 font-family: ui-monospace, SFMono-Regular, monospace;
                 font-size: 16px;
                 font-weight: 800;
@@ -1355,11 +1661,22 @@
                 gap: 6px;
                 z-index: 5;
               }
-              .pip-meta { font-size: 11px; font-weight: 700; color: #f5f1eb; }
+              .pip-meta {
+                background: rgba(24, 22, 20, 0.78);
+                border-radius: 999px;
+                padding: 4px 9px;
+                font-size: 10.5px;
+                font-weight: 700;
+                color: #f5f1eb;
+                max-width: 175px;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+              }
               .pip-btns { display: flex; gap: 5px; }
               .pip-btn {
                 border: 1px solid rgba(255,255,255,0.2);
-                background: rgba(24,22,20,0.78);
+                background: rgba(24,22,20,0.8);
                 color: #faf7f2;
                 border-radius: 999px;
                 padding: 4px 9px;
@@ -1374,7 +1691,7 @@
                 left: 8px;
                 right: 8px;
                 padding: 5px 8px;
-                border-radius: 8px;
+                border-radius: 9px;
                 font-size: 11px;
                 font-weight: 700;
                 text-align: center;
@@ -1477,7 +1794,7 @@
             btnBack: pw.document.getElementById("pipBtnBack")
           };
 
-          pipEls.btnMute.textContent = muted ? "Suara: MUTE" : "Suara: ON";
+          pipEls.btnMute.textContent = muted ? "MUTE" : "Suara: ON";
           pipEls.btnMute.addEventListener("click", () => btnMute.click());
           pipEls.btnBack.addEventListener("click", () => {
             window.focus();
@@ -1501,15 +1818,32 @@
         }
       }
 
-      // Lapisan 2: Video PiP Standar via Canvas Komposit (Android Chrome/Edge & Browser Desktop lain)
-      if (document.pictureInPictureEnabled && typeof pipFallbackVideo.requestPictureInPicture === "function") {
+      if (!pipCanvasStream) initWarmPipStream();
+      drawFallbackPipFrame();
+      if (pipFallbackVideo.paused) pipFallbackVideo.play().catch(() => {});
+
+      // Lapisan 2: Safari / iOS WebKit Picture-in-Picture
+      if (isIOS && typeof pipFallbackVideo.webkitSupportsPresentationMode === "function" &&
+          pipFallbackVideo.webkitSupportsPresentationMode("picture-in-picture")) {
         try {
-          await prepareFallbackPipVideo();
-          await pipFallbackVideo.requestPictureInPicture();
           isFallbackPipActive = true;
+          pipFallbackVideo.webkitSetPresentationMode("picture-in-picture");
           syncPipButtonState();
           return;
         } catch (err) {
+          isFallbackPipActive = false;
+        }
+      }
+
+      // Lapisan 3: Video PiP Standar via Kanvas Komposit (Android HP/Tablet, iOS modern, & Desktop lain)
+      if (document.pictureInPictureEnabled && typeof pipFallbackVideo.requestPictureInPicture === "function") {
+        try {
+          isFallbackPipActive = true;
+          await pipFallbackVideo.requestPictureInPicture();
+          syncPipButtonState();
+          return;
+        } catch (err) {
+          isFallbackPipActive = false;
           try {
             await video.requestPictureInPicture();
             syncPipButtonState();
@@ -1518,29 +1852,27 @@
         }
       }
 
-      // Lapisan 3: Safari / iOS WebKit Picture-in-Picture
+      // Fallback terakhir WebKit (non-iOS Safari)
       if (typeof pipFallbackVideo.webkitSupportsPresentationMode === "function" &&
           pipFallbackVideo.webkitSupportsPresentationMode("picture-in-picture")) {
         try {
-          await prepareFallbackPipVideo();
-          pipFallbackVideo.webkitSetPresentationMode("picture-in-picture");
           isFallbackPipActive = true;
+          pipFallbackVideo.webkitSetPresentationMode("picture-in-picture");
           syncPipButtonState();
           return;
         } catch (err) {
-          if (typeof video.webkitSetPresentationMode === "function") {
-            try {
-              video.webkitSetPresentationMode("picture-in-picture");
-              syncPipButtonState();
-              return;
-            } catch (e2) {}
-          }
+          isFallbackPipActive = false;
         }
       }
 
-      alert("Browser HP ini membatasi jendela melayang (PiP) untuk kamera. Tips: gunakan fitur Split Screen / Layar Belah bawaan HP atau biarkan halaman ini tetap terbuka (layar otomatis dijaga tetap menyala).");
+      alert("Browser perangkat ini membatasi Mode Mini Melayang (PiP). Gunakan fitur Split Screen / Layar Belah di HP atau tablet agar kamera tetap aktif berdampingan dengan PDF.");
     }
 
+    pipFallbackVideo.addEventListener("enterpictureinpicture", () => {
+      isFallbackPipActive = true;
+      drawFallbackPipFrame();
+      syncPipButtonState();
+    });
     pipFallbackVideo.addEventListener("leavepictureinpicture", () => {
       isFallbackPipActive = false;
       syncPipButtonState();
@@ -1548,6 +1880,7 @@
     video.addEventListener("leavepictureinpicture", syncPipButtonState);
     pipFallbackVideo.addEventListener("webkitpresentationmodechanged", () => {
       isFallbackPipActive = pipFallbackVideo.webkitPresentationMode === "picture-in-picture";
+      if (isFallbackPipActive) drawFallbackPipFrame();
       syncPipButtonState();
     });
     video.addEventListener("webkitpresentationmodechanged", syncPipButtonState);
@@ -1557,8 +1890,8 @@
       const st = lastUiState;
       pipEls.clock.textContent = st.clockStr;
       pipEls.status.textContent = st.phase === "BREAK" ? "ISTIRAHAT" : st.status;
-      pipEls.meta.textContent = `Fokus ${st.pctFocus.toFixed(0)}%`;
-      pipEls.btnMute.textContent = muted ? "Suara: MUTE" : "Suara: ON";
+      pipEls.meta.textContent = `Fokus ${st.pctFocus.toFixed(0)}% • ${st.subjectName}`;
+      pipEls.btnMute.textContent = muted ? "MUTE" : "Suara: ON";
 
       if (st.phase === "BREAK") {
         pipEls.wrap.className = "pip-wrap st-fokus";
@@ -1595,74 +1928,11 @@
       }
     }
 
-    function drawFallbackPipFrame() {
-      const w = pipFallbackCanvas.width;
-      const h = pipFallbackCanvas.height;
-      pipFallbackCtx.clearRect(0, 0, w, h);
-
-      if (video.readyState >= 2) {
-        pipFallbackCtx.save();
-        pipFallbackCtx.translate(w, 0);
-        pipFallbackCtx.scale(-1, 1);
-        const bVal = Number(inputBrightness.value) || 1.45;
-        pipFallbackCtx.filter = `brightness(${bVal}) contrast(1.06)`;
-        pipFallbackCtx.drawImage(video, 0, 0, w, h);
-        pipFallbackCtx.restore();
-      } else {
-        pipFallbackCtx.fillStyle = "#1c1917";
-        pipFallbackCtx.fillRect(0, 0, w, h);
-      }
-
-      const st = lastUiState;
-      let borderColor = "#22c55e";
-      if (st.status === "TERDISTRAKSI") borderColor = "#f97316";
-      else if (st.status === "KETIDURAN") borderColor = "#ef4444";
-      else if (st.status === "TERMENUNG") borderColor = "#22d3ee";
-
-      if (st.phase === "BREAK") {
-        pipFallbackCtx.fillStyle = "rgba(20, 83, 45, 0.82)";
-        pipFallbackCtx.fillRect(0, 0, w, h);
-      } else if (st.status === "TERMENUNG") {
-        const pulse = (Math.sin(performance.now() / 220) + 1) / 2;
-        pipFallbackCtx.fillStyle = `rgba(6, 182, 212, ${0.18 + pulse * 0.35})`;
-        pipFallbackCtx.fillRect(0, 0, w, h);
-      }
-
-      pipFallbackCtx.strokeStyle = borderColor;
-      pipFallbackCtx.lineWidth = 14;
-      pipFallbackCtx.strokeRect(0, 0, w, h);
-
-      pipFallbackCtx.fillStyle = "rgba(24, 22, 20, 0.82)";
-      pipFallbackCtx.fillRect(14, 14, 174, 34);
-      pipFallbackCtx.fillRect(w - 118, 14, 104, 34);
-
-      pipFallbackCtx.fillStyle = "#ffffff";
-      pipFallbackCtx.font = "bold 16px system-ui, sans-serif";
-      pipFallbackCtx.fillText(st.phase === "BREAK" ? "ISTIRAHAT" : st.status, 26, 37);
-
-      pipFallbackCtx.fillStyle = "#fdba74";
-      pipFallbackCtx.font = "bold 20px monospace";
-      pipFallbackCtx.fillText(st.clockStr, w - 104, 38);
-
-      if (st.status === "TERMENUNG" && st.phase !== "BREAK") {
-        pipFallbackCtx.fillStyle = "rgba(8, 47, 73, 0.92)";
-        pipFallbackCtx.fillRect(48, h / 2 - 32, w - 96, 64);
-        pipFallbackCtx.fillStyle = "#67e8f9";
-        pipFallbackCtx.font = "bold 17px system-ui, sans-serif";
-        pipFallbackCtx.fillText("TERMENUNG (TANPA SUARA)", 118, h / 2 - 4);
-        pipFallbackCtx.fillStyle = "#ecfeff";
-        pipFallbackCtx.font = "14px system-ui, sans-serif";
-        pipFallbackCtx.fillText("Gerakkan kepala untuk menutup", 136, h / 2 + 18);
-      }
-    }
-
     function registerAutoPipHandler() {
       if (!("mediaSession" in navigator)) return;
       try {
         navigator.mediaSession.setActionHandler("enterpictureinpicture", () => {
-          if (running && !isPipOpen()) {
-            openPip();
-          }
+          if (running && !isPipOpen()) openPip();
         });
       } catch (e) {}
     }
@@ -1670,7 +1940,7 @@
     btnPip.addEventListener("click", openPip);
 
     // ==========================================
-    // 4. TAB, MATA KULIAH, POSISI, TO-DO & GRAFIK HARIAN
+    // 5. TAB, MATA KULIAH, POSISI, TO-DO & GRAFIK HARIAN
     // ==========================================
     const tabButtons = document.querySelectorAll(".tab-btn");
     const tabPanes = document.querySelectorAll(".tab-pane");
@@ -1727,6 +1997,7 @@
       hudSubject.textContent = sub.name;
       hudSubject.style.background = sub.color;
       hudPosition.textContent = `Posisi: ${selectedPosition}`;
+      lastUiState.subjectName = sub.name;
     }
 
     function renderSubjectChips() {
@@ -1965,7 +2236,7 @@
     renderDailyChart();
 
     // ==========================================
-    // 5. AUDIO SINTESIS & GETARAN HP
+    // 6. AUDIO SINTESIS & GETARAN HP
     // ==========================================
     function ensureAudioContext() {
       if (!audioCtx) {
@@ -2013,7 +2284,7 @@
     }
 
     // ==========================================
-    // 6. MUAT MODEL AI
+    // 7. MUAT MODEL AI
     // ==========================================
     function withTimeout(promise, ms, label) {
       return Promise.race([
@@ -2114,7 +2385,7 @@
     btnRetryModel.addEventListener("click", initModel);
 
     // ==========================================
-    // 7. PERHITUNGAN EAR, HEAD POSE & LOOP DETEKSI
+    // 8. PERHITUNGAN EAR, HEAD POSE & LOOP DETEKSI
     // ==========================================
     function dist2D(a, b) {
       return Math.hypot(a.x - b.x, a.y - b.y);
@@ -2167,16 +2438,6 @@
       const now = performance.now();
       lastFrameProcessMs = now;
 
-      const sourceVideo = (pipVideoEl && pipVideoEl.readyState >= 2) ? pipVideoEl : video;
-      if (!sourceVideo || sourceVideo.readyState < 2) return;
-
-      const vw = sourceVideo.videoWidth || 640;
-      const vh = sourceVideo.videoHeight || 480;
-      if (canvas.width !== vw || canvas.height !== vh) {
-        canvas.width = vw;
-        canvas.height = vh;
-      }
-
       const dt = Math.min(0.6, Math.max(0, (now - prevFrameTime) / 1000));
       prevFrameTime = now;
 
@@ -2199,14 +2460,16 @@
       }
 
       const clockStr = formatClock(pomoRemainingSec);
+      const distTrigger = Math.max(1, Number(document.getElementById("inputDistTrigger").value) || 5);
+      const subName = getCurrentSubjectObj().name;
+
       document.getElementById("pomoPhase").textContent = pomoPhase === "FOCUS" ? "POMODORO FOKUS" : "ISTIRAHAT";
       document.getElementById("pomoClock").textContent = clockStr;
       fsClockPill.textContent = `${pomoPhase === "FOCUS" ? "FOKUS" : "ISTIRAHAT"} ${clockStr}`;
       document.getElementById("pomoCycle").textContent = pomoCycles;
 
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-
       if (pomoPhase === "BREAK") {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
         breakOverlay.style.display = "flex";
         zoningOverlay.style.display = "none";
         alertBanner.style.display = "none";
@@ -2218,20 +2481,61 @@
           clockStr,
           phase: "BREAK",
           pctFocus: lastUiState.pctFocus,
-          warningText: ""
+          warningText: "",
+          distCount: distractionTimestamps.length,
+          distTrigger,
+          subjectName: subName,
+          cameraPaused: false
         };
         updatePipWindowUI();
-        if (isFallbackPipActive) drawFallbackPipFrame();
+        if (isFallbackPipActive || (now - lastWarmDrawMs >= 900)) {
+          drawFallbackPipFrame();
+          lastWarmDrawMs = now;
+        }
         return;
       } else {
         breakOverlay.style.display = "none";
       }
 
+      const sourceVideo = (pipVideoEl && isCameraStreamLive(pipVideoEl)) ? pipVideoEl : video;
+      const camLive = isCameraStreamLive(sourceVideo);
+
+      if (!camLive) {
+        if (video.paused && stream && now - lastPlayRetryMs >= 1500) {
+          video.play().catch(() => {});
+          lastPlayRetryMs = now;
+        }
+        lastUiState = {
+          status: "TIMER AKTIF",
+          clockStr,
+          phase: "FOCUS",
+          pctFocus: lastUiState.pctFocus,
+          warningText: "",
+          distCount: distractionTimestamps.length,
+          distTrigger,
+          subjectName: subName,
+          cameraPaused: true
+        };
+        updatePipWindowUI();
+        if (isFallbackPipActive || (now - lastWarmDrawMs >= 900)) {
+          drawFallbackPipFrame();
+          lastWarmDrawMs = now;
+        }
+        return;
+      }
+
+      const vw = sourceVideo.videoWidth;
+      const vh = sourceVideo.videoHeight;
+      if (canvas.width !== vw || canvas.height !== vh) {
+        canvas.width = vw;
+        canvas.height = vh;
+      }
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
       const earThreshold = Number(document.getElementById("inputEarThreshold").value) || 0.18;
       const angleLimit = Number(document.getElementById("inputAngleLimit").value) || 25;
       const drowsyLimit = Number(document.getElementById("inputDrowsySec").value) || 7.0;
       const zoningLimit = Number(document.getElementById("inputZoningSec").value) || 180;
-      const distTrigger = Math.max(1, Number(document.getElementById("inputDistTrigger").value) || 5);
       const distWindowMs = (Number(document.getElementById("inputDistWindow").value) || 10) * 60 * 1000;
 
       distractionTimestamps = distractionTimestamps.filter(ts => (now - ts) <= distWindowMs);
@@ -2406,7 +2710,6 @@
 
       if (status === "FOKUS") {
         focusTime += dt;
-        const subName = getCurrentSubjectObj().name;
         dailyStore.secondsBySubject[subName] = (dailyStore.secondsBySubject[subName] || 0) + dt;
         if (now - lastDailyRenderMs >= 1500) {
           saveJSON(STORAGE_DAILY, dailyStore);
@@ -2432,7 +2735,11 @@
         clockStr,
         phase: pomoPhase,
         pctFocus,
-        warningText
+        warningText,
+        distCount: distractionTimestamps.length,
+        distTrigger,
+        subjectName: subName,
+        cameraPaused: false
       };
 
       updateVisualUI({
@@ -2443,7 +2750,10 @@
       });
 
       updatePipWindowUI();
-      if (isFallbackPipActive) drawFallbackPipFrame();
+      if (isFallbackPipActive || (now - lastWarmDrawMs >= 900)) {
+        drawFallbackPipFrame();
+        lastWarmDrawMs = now;
+      }
     }
 
     function handleDistractionEvent(now, distTrigger, distWindowMs, cooldownMs) {
@@ -2537,7 +2847,7 @@
     }
 
     // ==========================================
-    // 8. KONTROL SESI, FULLSCREEN & EKSPOR CSV
+    // 9. KONTROL SESI, FULLSCREEN & EKSPOR CSV
     // ==========================================
     btnStart.addEventListener("click", async () => {
       ensureAudioContext();
@@ -2574,6 +2884,20 @@
       running = true;
       prevFrameTime = performance.now();
       lastFrameProcessMs = prevFrameTime;
+      lastWarmDrawMs = 0;
+
+      lastUiState = {
+        status: "FOKUS",
+        clockStr: formatClock(pomoRemainingSec),
+        phase: "FOCUS",
+        pctFocus: 100,
+        warningText: "",
+        distCount: 0,
+        distTrigger: Math.max(1, Number(document.getElementById("inputDistTrigger").value) || 5),
+        subjectName: getCurrentSubjectObj().name,
+        cameraPaused: false
+      };
+
       stageIdle.style.display = "none";
       btnStart.disabled = true;
       btnCalibrate.disabled = false;
@@ -2582,6 +2906,7 @@
       btnPip.disabled = false;
       summaryCard.style.display = "none";
       updateMetaBadges();
+      initWarmPipStream();
       requestWakeLock();
       registerAutoPipHandler();
       startBackgroundWorker();
@@ -2611,6 +2936,7 @@
       stopBackgroundWorker();
       releaseWakeLock();
       closePip();
+      stopWarmPipStream();
       if (animId) cancelAnimationFrame(animId);
       if (stream) stream.getTracks().forEach(t => t.stop());
       stream = null;
@@ -2678,8 +3004,9 @@
       muted = !muted;
       btnMute.textContent = muted ? "Suara: MUTE" : "Suara: ON";
       if (pipEls && pipEls.btnMute) {
-        pipEls.btnMute.textContent = muted ? "Suara: MUTE" : "Suara: ON";
+        pipEls.btnMute.textContent = muted ? "MUTE" : "Suara: ON";
       }
+      if (isFallbackPipActive) drawFallbackPipFrame();
     });
 
     function enterPseudoFullscreen() {
