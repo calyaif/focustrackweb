@@ -840,6 +840,7 @@
               <div class="sensor-row"><span class="sensor-lbl">Yaw / Pitch</span><b id="hudPose">0.0° / 0.0°</b></div>
               <div class="sensor-row"><span class="sensor-lbl">Distraksi (10m)</span><b id="hudWinDist">0 / 5</b></div>
               <div class="sensor-row"><span class="sensor-lbl">Diam/Termenung</span><b id="hudStill">0 dtk</b></div>
+              <div class="sensor-row"><span class="sensor-lbl">Gerakan</span><b id="hudMove">-</b></div>
             </div>
 
             <div id="zoningOverlay" class="zoning-overlay">
@@ -943,6 +944,12 @@
                   <button type="button" class="choice-chip" data-pos="Tengkurap">Tengkurap</button>
                   <button type="button" class="choice-chip" data-pos="Rebahan">Rebahan</button>
                 </div>
+                <div class="chip-wrap" style="margin-top:10px;">
+                  <button id="btnAutoPos" type="button" class="btn-soft btn-sm">Deteksi Otomatis: ON</button>
+                  <button id="btnTeachPos" type="button" class="btn-ghost btn-sm" disabled>Rekam posisi ini</button>
+                  <button id="btnResetPos" type="button" class="btn-ghost btn-sm">Hapus rekaman</button>
+                </div>
+                <p id="posInfo" class="note" style="margin-top:6px;"></p>
               </div>
             </div>
 
@@ -1033,7 +1040,7 @@
             </div>
 
             <p class="note">
-              Pintasan keyboard: <b>P</b> (Mini Melayang), <b>F</b> (Fullscreen), <b>M</b> (Mute). Pada iPhone/iPad, sistem iOS dapat menjeda kamera sementara saat berpindah ke aplikasi lain, namun timer Pomodoro tetap aktif di jendela mini.
+              Pintasan keyboard: <b>P</b> (Mini Melayang), <b>F</b> (Fullscreen), <b>M</b> (Mute). Pada iPhone/iPad, jendela mini hanya menampilkan timer Pomodoro. iOS mematikan kamera saat berpindah aplikasi, jadi deteksi fokus berhenti sampai kamu kembali.
             </p>
           </div>
         </div>
@@ -1045,6 +1052,7 @@
   <canvas id="detectCanvas" class="pip-offscreen-canvas" width="640" height="480"></canvas>
   <canvas id="pipFallbackCanvas" class="pip-offscreen-canvas" width="480" height="270"></canvas>
   <video id="pipFallbackVideo" class="pip-helper-video" autoplay playsinline muted></video>
+  <video id="iosPipVideo" class="pip-helper-video" playsinline muted loop preload="auto"></video>
 
   <script>
     window.addEventListener("error", function (e) {
@@ -1143,6 +1151,7 @@
     let lastFrameProcessMs = 0;
     let lastWarmDrawMs = 0;
     let lastPlayRetryMs = 0;
+    let prevWallMs = 0;
 
     let pipWin = null;
     let pipVideoEl = null;
@@ -1532,8 +1541,137 @@
     // ==========================================
     // 4. MODE MINI MELAYANG (LAPTOP DOCUMENT PIP + ANDROID/IOS/TABLET VIDEO PIP)
     // ==========================================
+    // --- PiP khusus iOS: video MP4 asli berisi hitung mundur (fokus + istirahat, loop) ---
+    const iosPipVideo = document.getElementById("iosPipVideo");
+    let iosPip = { state: "idle", url: null, focusSec: 0, breakSec: 0, job: 0, lastSync: 0, error: "" };
+
+    async function buildIosTimerVideo() {
+      releaseIosTimerVideo();
+      const job = iosPip.job;
+      iosPip.state = "building";
+      syncPipButtonState();
+      let encoder = null;
+      try {
+        if (!("VideoEncoder" in window)) throw new Error("Butuh iOS 16.4 atau lebih baru");
+        const { Muxer, ArrayBufferTarget } = await import("https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.2/+esm");
+        const F = Math.round(Math.max(1, Number(document.getElementById("inputFocusMin").value) || 25) * 60);
+        const B = Math.round(Math.max(1, Number(document.getElementById("inputBreakMin").value) || 5) * 60);
+        const W = 480, H = 272;
+        const config = { codec: "avc1.42001f", width: W, height: H, bitrate: 120000, framerate: 1, avc: { format: "avc" } };
+        const support = await VideoEncoder.isConfigSupported(config);
+        if (!support.supported) throw new Error("Encoder H.264 tidak tersedia");
+
+        const muxer = new Muxer({
+          target: new ArrayBufferTarget(),
+          video: { codec: "avc", width: W, height: H },
+          fastStart: "in-memory"
+        });
+        let encError = null;
+        encoder = new VideoEncoder({
+          output: (chunk, meta) => muxer.addVideoChunk(chunk, meta),
+          error: e => { encError = e; }
+        });
+        encoder.configure(config);
+
+        const cv = document.createElement("canvas");
+        cv.width = W; cv.height = H;
+        const c = cv.getContext("2d");
+        for (let i = 0; i < F + B; i++) {
+          if (job !== iosPip.job) { encoder.close(); return; }
+          if (encError) throw encError;
+          const focus = i < F;
+          const rem = focus ? F - i : F + B - i;
+          c.fillStyle = focus ? "#1c1917" : "#14532d";
+          c.fillRect(0, 0, W, H);
+          c.textAlign = "center";
+          c.fillStyle = focus ? "#fb923c" : "#86efac";
+          c.font = "700 26px system-ui, sans-serif";
+          c.fillText(focus ? "FOKUS" : "ISTIRAHAT", W / 2, 66);
+          c.fillStyle = "#faf7f2";
+          c.font = "700 116px ui-monospace, monospace";
+          c.fillText(formatClock(rem), W / 2, 190);
+          const frame = new VideoFrame(cv, { timestamp: i * 1e6, duration: 1e6 });
+          encoder.encode(frame, { keyFrame: i % 10 === 0 || i === F });
+          frame.close();
+          while (encoder.encodeQueueSize > 24 && !encError) await new Promise(r => setTimeout(r, 8));
+        }
+        await encoder.flush();
+        encoder.close();
+        if (job !== iosPip.job) return;
+        muxer.finalize();
+        iosPip.url = URL.createObjectURL(new Blob([muxer.target.buffer], { type: "video/mp4" }));
+        iosPip.focusSec = F;
+        iosPip.breakSec = B;
+        iosPipVideo.src = iosPip.url;
+        iosPipVideo.load();
+        iosPip.state = "ready";
+      } catch (e) {
+        try { if (encoder && encoder.state !== "closed") encoder.close(); } catch (_) {}
+        if (job !== iosPip.job) return;
+        iosPip.state = "failed";
+        iosPip.error = e && e.message ? e.message : String(e);
+      }
+      syncPipButtonState();
+    }
+
+    function releaseIosTimerVideo() {
+      iosPip.job += 1;
+      iosPipVideo.pause();
+      iosPipVideo.removeAttribute("src");
+      iosPipVideo.load();
+      if (iosPip.url) URL.revokeObjectURL(iosPip.url);
+      iosPip.url = null;
+      iosPip.state = "idle";
+    }
+
+    function iosExpectedTime() {
+      const { focusSec: F, breakSec: B } = iosPip;
+      const t = pomoPhase === "FOCUS" ? F - pomoRemainingSec : F + B - pomoRemainingSec;
+      return Math.min(F + B - 0.1, Math.max(0, t));
+    }
+
+    function syncIosPipVideo(now) {
+      if (iosPip.state !== "ready" || iosPipVideo.paused || iosPipVideo.seeking) return;
+      if (now - iosPip.lastSync < 1000) return;
+      iosPip.lastSync = now;
+      const t = iosExpectedTime();
+      if (Math.abs(iosPipVideo.currentTime - t) > 1.5) iosPipVideo.currentTime = t;
+    }
+
+    function openIosPip() {
+      if (iosPip.state === "building" || iosPip.state === "idle") {
+        alert("Jendela mini masih disiapkan, coba lagi beberapa detik.");
+        return;
+      }
+      if (iosPip.state === "failed") {
+        alert("Mini Melayang gagal disiapkan: " + iosPip.error);
+        buildIosTimerVideo();
+        return;
+      }
+      // Harus sinkron di dalam klik, kalau ada await dulu iOS menolak PiP
+      iosPipVideo.currentTime = iosExpectedTime();
+      iosPipVideo.play().catch(() => {});
+      try {
+        if (typeof iosPipVideo.webkitSetPresentationMode === "function") {
+          iosPipVideo.webkitSetPresentationMode("picture-in-picture");
+        } else {
+          iosPipVideo.requestPictureInPicture().catch(e => alert("PiP ditolak: " + e.message));
+        }
+      } catch (e) {
+        alert("PiP ditolak: " + e.message);
+      }
+    }
+
+    ["enterpictureinpicture", "leavepictureinpicture", "webkitpresentationmodechanged"].forEach(ev => {
+      iosPipVideo.addEventListener(ev, () => {
+        syncPipButtonState();
+        if (!isPipOpen()) iosPipVideo.pause();
+      });
+    });
+
     function isPipOpen() {
       return Boolean(
+        iosPipVideo.webkitPresentationMode === "picture-in-picture" ||
         (pipWin && !pipWin.closed) ||
         document.pictureInPictureElement ||
         pipFallbackVideo.webkitPresentationMode === "picture-in-picture" ||
@@ -1543,7 +1681,7 @@
 
     function syncPipButtonState() {
       const open = isPipOpen();
-      btnPip.textContent = open ? "Tutup Mini" : "Mini Melayang";
+      btnPip.textContent = open ? "Tutup Mini" : (isIOS && iosPip.state === "building" ? "Menyiapkan Mini..." : "Mini Melayang");
       btnPip.classList.toggle("pip-active", open);
     }
 
@@ -1566,6 +1704,11 @@
           video.webkitPresentationMode === "picture-in-picture") {
         try { video.webkitSetPresentationMode("inline"); } catch (e) {}
       }
+      if (typeof iosPipVideo.webkitSetPresentationMode === "function" &&
+          iosPipVideo.webkitPresentationMode === "picture-in-picture") {
+        try { iosPipVideo.webkitSetPresentationMode("inline"); } catch (e) {}
+      }
+      iosPipVideo.pause();
       isFallbackPipActive = false;
       syncPipButtonState();
     }
@@ -1576,6 +1719,8 @@
         closePip();
         return;
       }
+
+      if (isIOS) { openIosPip(); return; }
 
       // Lapisan 1: Document Picture-in-Picture (Chrome & Edge Desktop)
       if ("documentPictureInPicture" in window) {
@@ -2046,12 +2191,154 @@
 
     positionChipsEl.querySelectorAll(".choice-chip").forEach(btn => {
       btn.addEventListener("click", () => {
-        selectedPosition = btn.dataset.pos;
-        positionChipsEl.querySelectorAll(".choice-chip").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        updateMetaBadges();
+        setAutoPos(false);
+        teach = null;
+        btnTeachPos.disabled = !running;
+        setPosition(btn.dataset.pos);
       });
     });
+
+    // --- Deteksi gerakan & posisi otomatis ---
+    const STORAGE_POSES = "focustrack_pose_profiles_v1";
+    const btnAutoPos = document.getElementById("btnAutoPos");
+    const btnTeachPos = document.getElementById("btnTeachPos");
+    const btnResetPos = document.getElementById("btnResetPos");
+    const posInfo = document.getElementById("posInfo");
+    let poseProfiles = loadJSON(STORAGE_POSES, {});
+    if (!poseProfiles || typeof poseProfiles !== "object" || Array.isArray(poseProfiles)) poseProfiles = {};
+    let autoPos = true;
+    let mot = null;
+    let teach = null;
+    let positionHistory = [];
+
+    function updatePosInfo(msg) {
+      const names = Object.keys(poseProfiles);
+      posInfo.textContent = msg || (names.length < 2
+        ? "Tanpa rekaman, yang otomatis terdeteksi cuma Rebahan miring. Agar lebih akurat: mulai sesi, pilih posisi, tekan Rekam, ulangi untuk minimal 2 posisi."
+        : "Posisi terekam: " + names.join(", "));
+    }
+
+    function resetMotionState() {
+      mot = { f: null, ref: null, refAt: 0, label: "Diam", labelUntil: 0, cand: null, candAt: 0, lastSeen: 0 };
+      teach = null;
+      positionHistory = [selectedPosition];
+      btnTeachPos.disabled = false;
+      document.getElementById("hudMove").textContent = "-";
+    }
+
+    function setPosition(name) {
+      selectedPosition = name;
+      positionChipsEl.querySelectorAll(".choice-chip").forEach(b => b.classList.toggle("active", b.dataset.pos === name));
+      if (running && positionHistory[positionHistory.length - 1] !== name) positionHistory.push(name);
+      updateMetaBadges();
+    }
+
+    function setAutoPos(on) {
+      autoPos = on;
+      btnAutoPos.textContent = "Deteksi Otomatis: " + (on ? "ON" : "OFF");
+      if (mot) mot.cand = null;
+    }
+
+    function classifyPosition(f) {
+      const names = Object.keys(poseProfiles);
+      if (names.length >= 2) {
+        let best = null, bestD = Infinity;
+        names.forEach(n => {
+          const p = poseProfiles[n];
+          const d = Math.hypot((f.roll - p.roll) / 25, (f.pitch - p.pitch) / 15, (f.ny - p.ny) / 0.15, (f.span - p.span) / 0.07);
+          if (d < bestD) { bestD = d; best = n; }
+        });
+        return bestD < 3.2 ? best : null;
+      }
+      if (Math.abs(f.roll) > 48) return "Rebahan";
+      if (Math.abs(f.roll) < 25 && selectedPosition === "Rebahan") return "Duduk Tegak";
+      return null;
+    }
+
+    function updateMotion(lm, w, h, pose, now) {
+      if (!mot) return;
+      const raw = {
+        roll: Math.atan2((lm[263].y - lm[33].y) * h, (lm[263].x - lm[33].x) * w) * 180 / Math.PI,
+        yaw: pose.yaw, pitch: pose.pitch,
+        nx: lm[1].x, ny: lm[1].y,
+        span: Math.hypot((lm[263].x - lm[33].x) * w, (lm[263].y - lm[33].y) * h) / Math.min(w, h)
+      };
+      if (!mot.f || now - mot.lastSeen > 1000) {
+        mot.f = { ...raw }; mot.ref = { ...raw }; mot.refAt = now; mot.cand = null;
+      } else {
+        for (const k in raw) mot.f[k] += (raw[k] - mot.f[k]) * 0.3;
+      }
+      mot.lastSeen = now;
+      const f = mot.f;
+
+      if (now - mot.refAt >= 700) {
+        const r = mot.ref;
+        const checks = [
+          [(f.span - r.span) / r.span, 0.12, "Mendekat", "Menjauh"],
+          [f.ny - r.ny, 0.07, "Turun", "Naik"],
+          [r.nx - f.nx, 0.07, "Geser kanan", "Geser kiri"],
+          [f.roll - r.roll, 12, "Miring", "Miring"],
+          [f.yaw - r.yaw, 12, "Menoleh", "Menoleh"]
+        ];
+        let top = null, topScore = 1;
+        checks.forEach(([delta, th, pos, neg]) => {
+          const score = Math.abs(delta) / th;
+          if (score > topScore) { topScore = score; top = delta > 0 ? pos : neg; }
+        });
+        if (top) { mot.label = top; mot.labelUntil = now + 1200; }
+        mot.ref = { ...f }; mot.refAt = now;
+      }
+      if (now > mot.labelUntil) mot.label = "Diam";
+      document.getElementById("hudMove").textContent = mot.label;
+
+      if (teach) {
+        for (const k in raw) teach.sum[k] = (teach.sum[k] || 0) + raw[k];
+        teach.n += 1;
+        if (now - teach.start >= 2500 && teach.n >= 8) {
+          const p = {};
+          for (const k in teach.sum) p[k] = teach.sum[k] / teach.n;
+          poseProfiles[teach.name] = p;
+          saveJSON(STORAGE_POSES, poseProfiles);
+          baseYaw = p.yaw; basePitch = p.pitch;
+          teach = null;
+          btnTeachPos.disabled = false;
+          updatePosInfo();
+        }
+        return;
+      }
+
+      if (!autoPos) return;
+      const guess = classifyPosition(f);
+      if (!guess || guess === selectedPosition) { mot.cand = null; return; }
+      if (guess !== mot.cand) { mot.cand = guess; mot.candAt = now; return; }
+      if (now - mot.candAt >= 2000) {
+        setPosition(guess);
+        mot.cand = null;
+        const p = poseProfiles[guess];
+        if (p) { baseYaw = p.yaw; basePitch = p.pitch; }
+        stillAnchor = null; stillStart = null; inZoningState = false;
+        distractStart = null; inDistractState = false;
+      }
+    }
+
+    btnAutoPos.addEventListener("click", () => setAutoPos(!autoPos));
+    btnTeachPos.addEventListener("click", () => {
+      if (!running || pomoPhase !== "FOCUS") {
+        updatePosInfo("Rekam posisi saat sesi fokus sedang berjalan.");
+        return;
+      }
+      teach = { name: selectedPosition, start: performance.now(), sum: {}, n: 0 };
+      btnTeachPos.disabled = true;
+      updatePosInfo(`Merekam "${selectedPosition}"... tahan posisi dan lihat ke layar sekitar 3 detik.`);
+    });
+    btnResetPos.addEventListener("click", () => {
+      poseProfiles = {};
+      saveJSON(STORAGE_POSES, poseProfiles);
+      teach = null;
+      btnTeachPos.disabled = !running;
+      updatePosInfo();
+    });
+    updatePosInfo();
 
     function renderTodos() {
       todoListEl.innerHTML = "";
@@ -2443,21 +2730,28 @@
 
       const focusMin = Math.max(1, Number(document.getElementById("inputFocusMin").value) || 25);
       const breakMin = Math.max(1, Number(document.getElementById("inputBreakMin").value) || 5);
-      pomoRemainingSec -= dt;
-      if (pomoRemainingSec <= 0) {
-        triggerPomodoroBell();
+      // Timer memakai jam asli, supaya waktu saat halaman di-suspend (iOS) tetap terhitung
+      const wallNow = Date.now();
+      pomoRemainingSec -= Math.max(0, (wallNow - prevWallMs) / 1000);
+      prevWallMs = wallNow;
+      let bellDue = false;
+      while (pomoRemainingSec <= 0) {
+        const overshoot = pomoRemainingSec;
+        bellDue = true;
         if (pomoPhase === "FOCUS") {
           pomoPhase = "BREAK";
           pomoCycles += 1;
-          pomoRemainingSec = breakMin * 60;
+          pomoRemainingSec = breakMin * 60 + overshoot;
         } else {
           pomoPhase = "FOCUS";
-          pomoRemainingSec = focusMin * 60;
+          pomoRemainingSec = focusMin * 60 + overshoot;
           stillAnchor = null;
           stillStart = null;
           inZoningState = false;
         }
       }
+      if (bellDue) triggerPomodoroBell();
+      syncIosPipVideo(now);
 
       const clockStr = formatClock(pomoRemainingSec);
       const distTrigger = Math.max(1, Number(document.getElementById("inputDistTrigger").value) || 5);
@@ -2598,6 +2892,7 @@
         const pose = calculateHeadPose(lm, w, h);
         latestRawYaw = pose.yaw;
         latestRawPitch = pose.pitch;
+        if (earAvg >= earThreshold) updateMotion(lm, w, h, pose, now);
         relYaw = pose.yaw - baseYaw;
         relPitch = pose.pitch - basePitch;
 
@@ -2883,6 +3178,7 @@
 
       running = true;
       prevFrameTime = performance.now();
+      prevWallMs = Date.now();
       lastFrameProcessMs = prevFrameTime;
       lastWarmDrawMs = 0;
 
@@ -2906,7 +3202,8 @@
       btnPip.disabled = false;
       summaryCard.style.display = "none";
       updateMetaBadges();
-      initWarmPipStream();
+      if (isIOS) buildIosTimerVideo(); else initWarmPipStream();
+      resetMotionState();
       requestWakeLock();
       registerAutoPipHandler();
       startBackgroundWorker();
@@ -2937,6 +3234,8 @@
       releaseWakeLock();
       closePip();
       stopWarmPipStream();
+      releaseIosTimerVideo();
+      btnTeachPos.disabled = true;
       if (animId) cancelAnimationFrame(animId);
       if (stream) stream.getTracks().forEach(t => t.stop());
       stream = null;
@@ -2972,6 +3271,7 @@
           waktu_selesai: end.toLocaleString("sv-SE"),
           aktivitas_matkul: aktivitas,
           posisi_uji: selectedPosition,
+          riwayat_posisi: positionHistory.join(" > "),
           durasi_detik: totalTime.toFixed(1),
           persen_fokus: ((focusTime / totalTime) * 100).toFixed(2),
           persen_terdistraksi: ((distractTime / totalTime) * 100).toFixed(2),
